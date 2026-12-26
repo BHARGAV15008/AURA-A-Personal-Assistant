@@ -9,6 +9,7 @@ node_modules/
 # Build output & caches
 # ---------------------------------------------------------------------------
 .next/
+next-env.d.ts
 out/
 dist/
 dist-electron/
