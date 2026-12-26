@@ -1,0 +1,103 @@
+# ---------------------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+
+# ---------------------------------------------------------------------------
+# Build output & caches
+# ---------------------------------------------------------------------------
+.next/
+out/
+dist/
+dist-electron/
+build/
+coverage/
+.nyc_output/
+.turbo/
+.vercel/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
+# ---------------------------------------------------------------------------
+# Local runtime data / user database
+# ---------------------------------------------------------------------------
+data/
+db/*.db
+db/*.db-*
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# Environment & secrets (keep the example file tracked)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.secrets/
+
+# ---------------------------------------------------------------------------
+# Logs & packaged artifacts
+# ---------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.zip
+*.tgz
+
+# ---------------------------------------------------------------------------
+# Python (helper scripts / cost model / mockup generator)
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------------------------------------------------------------------------
+# Local helper backups (scripts/fill-portfolio.mjs)
+# ---------------------------------------------------------------------------
+portfolio/.fill-backup-*/
+
+# ---------------------------------------------------------------------------
+# Local tool/IDE state & design-feedback artifacts (may contain credentials)
+# ---------------------------------------------------------------------------
+.claude/
+.opencode/
+.idea/
+.vscode/
+/image.png
+
+# Duplicate document-export copies and raw local transcript exports
+*-1.pdf
+CONVERSATION_HISTORY.md
+
+# ---------------------------------------------------------------------------
+# Local runtime caches beyond the defaults above
+# ---------------------------------------------------------------------------
+services/**/__pycache__/
+apps/**/__pycache__/
+
+# ---------------------------------------------------------------------------
+# OS / editor cruft
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
