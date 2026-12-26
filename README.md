@@ -405,7 +405,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full runtime layers and flow, a
 | **Desktop** | Electron 28.3.3, electron-forge 8.1.2, esbuild bundling, Next.js standalone server spawned on loopback; `scripts/arsenal` shipped as an extra resource |
 | **Docker** | Multi-stage build on `node:22-alpine`, unprivileged user, `/app/data` volume, Python 3 installed for arsenal |
 | **Observability** | `/api/health/live`, `/api/health/ready`, `/api/telemetry` (P50/P95/P99), prompt-cache stats; optional OpenTelemetry/Sentry packages |
-| **Quality** | Vitest 2.1.9 (28 files / 135 tests), ESLint 10 flat config (0 errors / 161 warnings), `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
+| **Quality** | Vitest 2.1.9 (28 files / 135 tests), ESLint 10 flat config (0 errors / 161 warnings), `next typegen` + `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
 
 Full layer-by-layer details, versions and trade-offs: **[`TECH_STACK.md`](TECH_STACK.md)**.
 
@@ -592,7 +592,7 @@ The test suite covers IPC framing against a real Unix socket server, pointer bac
 
 ```bash
 npm run test          # Vitest suite
-npm run typecheck     # tsc --noEmit
+npm run typecheck     # next typegen && tsc --noEmit
 npm run lint          # ESLint flat config
 npm run bench:smoke   # fast benchmark gate
 npm run bench:full    # full 27-scenario benchmark
@@ -610,7 +610,7 @@ CI (`.github/workflows/benchmark.yml`) runs lint/typecheck, unit tests, benchmar
 | `npm run build` | Production build (`.next/standalone`) |
 | `npm start` | Start production server |
 | `npm run lint` | ESLint flat config (`eslint .`) |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen && tsc --noEmit` (generates `next-env.d.ts` + route types, then typechecks) |
 | `npm run test` / `test:watch` | Vitest run / watch |
 | `npm run bench:smoke` / `bench:full` / `bench:ci` | Benchmark suites |
 | `npm run electron:build-main` | Bundle Electron main/preload with esbuild |
