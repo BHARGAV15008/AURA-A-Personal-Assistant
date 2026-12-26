@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bhargav Jani — AI / LLM &amp; Full-Stack Engineer</title>
+<meta name="description" content="Portfolio of Bhargav Jani: AI/LLM and full-stack engineer. Built AURA, a local-first AI assistant with a tool-calling agent, LLM evaluation lab, biometric session gate, and real OS control." />
+<meta property="og:title" content="Bhargav Jani — AI / LLM & Full-Stack Engineer" />
+<meta property="og:description" content="Built AURA — a local-first AI assistant with a tool-calling agent, evaluation lab, voice/face session gate, and real OS control." />
+<style>
+  :root {
+    --bg0: #060a14;
+    --bg1: #0b1222;
+    --card: rgba(17, 26, 46, 0.78);
+    --border: #1f2c44;
+    --border2: #2a3b5c;
+    --text: #e8eef9;
+    --muted: #93a4c3;
+    --dim: #63748f;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --radius: 16px;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 600px at 18% 6%, rgba(56, 189, 248, 0.12), transparent 60%),
+      radial-gradient(800px 600px at 88% 22%, rgba(139, 92, 246, 0.14), transparent 60%),
+      var(--bg0);
+    color: var(--text);
+    font-family: "Inter", "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 22px; }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .mono { font-family: ui-monospace, "Noto Sans Mono", "SFMono-Regular", Menlo, Consolas, monospace; }
+  .eyebrow { color: var(--cyan); letter-spacing: 0.16em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+
+  /* nav */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 10, 20, 0.78);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; gap: 18px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.14em; font-size: 14px; color: var(--text); }
+  .brand:hover { text-decoration: none; }
+  .brand-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #e0fbff 0%, #7dd3fc 24%, #6366f1 55%, #2b117a 85%);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    flex: none;
+  }
+  .nav-links { display: flex; gap: 18px; margin-left: auto; align-items: center; }
+  .nav-links a { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--border2); color: var(--text); background: rgba(17, 26, 46, 0.7);
+    transition: border-color .15s, transform .15s, background .15s;
+  }
+  .btn:hover { text-decoration: none; border-color: var(--cyan); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    color: #06101f; border-color: transparent;
+  }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.small { padding: 8px 13px; font-size: 12px; }
+  .menu-btn { display: none; background: none; border: 1px solid var(--border2); color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 16px; cursor: pointer; }
+
+  /* hero */
+  .hero { padding: 76px 0 34px; }
+  .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 36px; align-items: center; }
+  .hero h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.05; margin: 14px 0 10px; letter-spacing: -0.02em; }
+  .hero h1 .grad { background: linear-gradient(90deg, #7dd3fc, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .role { font-size: clamp(16px, 2vw, 19px); color: var(--muted); font-weight: 500; margin-bottom: 16px; }
+  .hero p.lead { font-size: 15.5px; color: var(--muted); max-width: 640px; margin: 0 0 22px; }
+  .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .hero .meta-line { font-size: 12px; color: var(--dim); }
+  .hero-card {
+    position: relative; border-radius: 22px; border: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(20, 31, 54, 0.9), rgba(11, 18, 34, 0.9));
+    padding: 22px; overflow: hidden;
+  }
+  .hero-card::before {
+    content: ""; position: absolute; inset: -40% -20% auto -20%; height: 70%;
+    background: radial-gradient(closest-side, rgba(56,189,248,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .orb {
+    width: 168px; height: 168px; border-radius: 50%; margin: 10px auto 16px; position: relative;
+    background: radial-gradient(circle at 36% 32%, #e0fbff 0%, #7dd3fc 20%, #6366f1 52%, #2b117a 82%, #120a2e 100%);
+    box-shadow: 0 0 60px rgba(99, 102, 241, 0.55), inset -18px -22px 44px rgba(0, 0, 0, 0.45);
+  }
+  .orb::before, .orb::after {
+    content: ""; position: absolute; border-radius: 50%; border: 1px solid rgba(125, 211, 252, 0.3);
+  }
+  .orb::before { inset: -18px; }
+  .orb::after { inset: -36px; border-color: rgba(167, 139, 250, 0.18); }
+  .hero-card .hc-title { text-align: center; font-weight: 700; font-size: 15px; margin-top: 4px; }
+  .hero-card .hc-sub { text-align: center; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+  .hero-card .hc-rows { margin-top: 16px; display: grid; gap: 8px; }
+  .hc-row { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); border-top: 1px solid rgba(31, 44, 68, 0.7); padding-top: 8px; }
+  .hc-row strong { color: var(--text); font-weight: 600; }
+  .pulse { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.15); }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 18px 0 6px; }
+  .stat { border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 14px 14px 12px; }
+  .stat .n { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+  .stat .l { font-size: 10.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; margin-top: 2px; }
+  .stat.c .n { color: var(--cyan); } .stat.v .n { color: var(--violet); } .stat.g .n { color: var(--green); } .stat.a .n { color: var(--amber); }
+
+  /* sections */
+  section { padding: 54px 0 10px; }
+  .sec-head { margin-bottom: 22px; }
+  .sec-head h2 { font-size: clamp(24px, 3vw, 32px); margin: 8px 0 8px; letter-spacing: -0.01em; }
+  .sec-head p { color: var(--muted); max-width: 760px; margin: 0; font-size: 14.5px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--card); padding: 20px;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .card .ico {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-size: 17px; margin-bottom: 12px; background: rgba(56, 189, 248, 0.12); color: var(--cyan);
+  }
+  .card.v .ico { background: rgba(167, 139, 250, 0.14); color: var(--violet); }
+  .card.g .ico { background: rgba(52, 211, 153, 0.12); color: var(--green); }
+  .card.a .ico { background: rgba(251, 191, 36, 0.12); color: var(--amber); }
+  .card h3 { margin: 0 0 6px; font-size: 15.5px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag { font-size: 10.5px; font-weight: 600; color: var(--cyan); background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.25); padding: 3px 8px; border-radius: 999px; }
+  .tag.v { color: var(--violet); background: rgba(167, 139, 250, 0.10); border-color: rgba(167, 139, 250, 0.25); }
+  .tag.g { color: var(--green); background: rgba(52, 211, 153, 0.10); border-color: rgba(52, 211, 153, 0.25); }
+  .tag.a { color: var(--amber); background: rgba(251, 191, 36, 0.10); border-color: rgba(251, 191, 36, 0.25); }
+
+  /* case study */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 22px; }
+  .panel h3 { margin: 0 0 8px; font-size: 16.5px; }
+  .panel p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); }
+  .panel ol, .panel ul { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; color: var(--muted); }
+  .panel li { margin-bottom: 6px; }
+  .panel li strong { color: var(--text); }
+  .problems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  .problem-num { font-size: 11px; font-weight: 700; color: var(--cyan); letter-spacing: 0.12em; }
+  .arch { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 20px; margin-top: 16px; }
+  .arch-flow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .arch-box { border: 1px solid var(--border2); border-radius: 12px; background: rgba(6, 10, 20, 0.55); padding: 12px; }
+  .arch-box h4 { margin: 0 0 6px; font-size: 12px; color: var(--cyan); letter-spacing: 0.08em; text-transform: uppercase; }
+  .arch-box ul { margin: 0; padding-left: 16px; font-size: 12px; color: var(--muted); }
+  .arch-note { font-size: 12px; color: var(--dim); margin-top: 12px; }
+
+  /* gallery */
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .shot { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--card); cursor: zoom-in; transition: border-color .15s, transform .15s; }
+  .shot:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #0b1222; }
+  .shot .cap { padding: 10px 12px 12px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .shot .cap strong { font-size: 13px; font-weight: 650; }
+  .shot .cap span { font-size: 9.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; white-space: nowrap; }
+  .gallery-note { font-size: 12px; color: var(--dim); margin-top: 12px; }
+  .lightbox {
+    position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+    background: rgba(3, 6, 12, 0.88); padding: 26px; cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 88vh; border-radius: 12px; border: 1px solid var(--border2); box-shadow: 0 30px 90px rgba(0,0,0,0.6); }
+  .lightbox .lb-cap { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); }
+
+  /* services */
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .service { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); padding: 22px; display: flex; flex-direction: column; }
+  .service.featured { border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15), 0 20px 60px rgba(56, 189, 248, 0.08); }
+  .service h3 { margin: 4px 0 6px; font-size: 17px; }
+  .service .price { font-size: 13px; color: var(--cyan); font-weight: 700; margin-bottom: 10px; }
+  .service ul { margin: 0 0 16px; padding-left: 18px; font-size: 13px; color: var(--muted); }
+  .service li { margin-bottom: 5px; }
+  .service .btn { margin-top: auto; justify-content: center; }
+  .badge-best { display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #06101f; background: linear-gradient(90deg, #38bdf8, #818cf8); padding: 3px 8px; border-radius: 999px; align-self: flex-start; margin-bottom: 8px; }
+
+  /* honesty */
+  .honest-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+  .limits ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+  .limits li { margin-bottom: 6px; }
+  .limits li strong { color: var(--text); }
+
+  /* skills */
+  .skill-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .skill-group h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { font-size: 11.5px; color: var(--muted); border: 1px solid var(--border); background: rgba(17, 26, 46, 0.6); padding: 5px 10px; border-radius: 999px; }
+
+  /* CTA band */
+  .cta-band {
+    margin-top: 54px; border: 1px solid var(--border2); border-radius: 22px;
+    background:
+      radial-gradient(600px 220px at 12% 0%, rgba(56, 189, 248, 0.18), transparent 65%),
+      radial-gradient(500px 220px at 88% 100%, rgba(167, 139, 250, 0.18), transparent 65%),
+      var(--card);
+    padding: 34px; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 22px; align-items: center;
+  }
+  .cta-band h2 { margin: 8px 0 8px; font-size: clamp(22px, 3vw, 30px); }
+  .cta-band p { margin: 0; color: var(--muted); font-size: 14px; }
+  .cta-band .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+
+  footer { border-top: 1px solid var(--border); margin-top: 40px; padding: 28px 0 40px; }
+  .foot-grid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--dim); }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
+  .placeholder-note {
+    margin-top: 10px; font-size: 11px; color: var(--dim);
+    border: 1px dashed var(--border2); border-radius: 10px; padding: 8px 12px; display: inline-block;
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-card { max-width: 460px; }
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .cards, .problems, .gallery, .services, .skill-groups { grid-template-columns: repeat(2, 1fr); }
+    .split, .honest-grid, .cta-band { grid-template-columns: 1fr; }
+    .cta-band .actions { justify-content: flex-start; }
+    .arch-flow { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; background: rgba(6, 10, 20, 0.98); border-bottom: 1px solid var(--border); flex-direction: column; align-items: flex-start; padding: 14px 22px; gap: 12px; }
+    .nav-links.open { display: flex; }
+    .menu-btn { display: inline-block; margin-left: auto; }
+    .cards, .problems, .gallery, .services, .skill-groups { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding-top: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span> Bhargav Jani</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#case-study">Case study</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#services">Services</a>
+      <a href="#security">Security</a>
+      <a class="btn small primary" href="mailto:cyberspaceguardians@gmail.com">Email me</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">AI / LLM Engineering · Full-Stack · Security-Minded Builder</div>
+        <h1>Hi, I'm <span class="grad">Bhargav Jani</span>.</h1>
+        <div class="role">I build AI systems that do real work — and prove it with measurements.</div>
+        <p class="lead">
+          I designed and built <strong>AURA</strong>, a local-first personal AI assistant with a streaming tool-calling agent,
+          252 permissioned tool descriptors (91 core + 161 Cyber/AI-ML arsenal), a 50-agent grouped swarm, real OS &amp; gesture control, server-issued voice/face sessions, and a built-in
+          <strong>Model Lab</strong> for evaluating models and prompts on quality, latency, tokens, and cost.
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#case-study">View the AURA case study →</a>
+          <a class="btn" href="[Demo Video URL]" target="_blank" rel="noopener">▶ 2-min demo video</a>
+          <a class="btn" href="https://github.com/BHARGAV15008" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn" href="[LinkedIn URL]" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <div class="meta-line">[City, Country] · Open to AI/LLM, full-stack, and security engineering roles + selected freelance builds</div>
+        <div class="placeholder-note">Template note: replace every <span class="mono">[...]</span> placeholder and drop real screenshots into <span class="mono">screenshots/</span> before publishing.</div>
+      </div>
+
+      <div class="hero-card" aria-label="AURA quick summary">
+        <div class="orb"></div>
+        <div class="hc-title">AURA</div>
+        <div class="hc-sub">Local-first personal assistant</div>
+        <div class="hc-rows">
+          <div class="hc-row"><span><span class="pulse"></span> Status</span><strong>Working local build</strong></div>
+          <div class="hc-row"><span>Agent tools</span><strong>252 · 91 core + 161 arsenal</strong></div>
+          <div class="hc-row"><span>Tests</span><strong>135 passing / 28 files</strong></div>
+          <div class="hc-row"><span>Benchmark</span><strong>40 / 40 scenarios</strong></div>
+          <div class="hc-row"><span>Stack</span><strong>Next.js · TS · SQLite</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap stats" aria-label="Project statistics">
+      <div class="stat c"><div class="n">252</div><div class="l">Tool descriptors</div></div>
+      <div class="stat v"><div class="n">68</div><div class="l">API routes</div></div>
+      <div class="stat g"><div class="n">39</div><div class="l">Gestures</div></div>
+      <div class="stat c"><div class="n">135</div><div class="l">Tests passing</div></div>
+      <div class="stat g"><div class="n">40/40</div><div class="l">Benchmark</div></div>
+      <div class="stat a"><div class="n">0</div><div class="l">Lint errors</div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT / WHAT I BUILT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">What I built</div>
+        <h2>One working product, end to end.</h2>
+        <p>AURA isn't a tutorial clone. It's a single-user assistant designed with a real trust boundary, capability-aware OS integration, and an evaluation loop — built solo from architecture through packaging and documentation.</p>
+      </div>
+      <div class="cards">
+        <div class="card c">
+          <div class="ico">⌘</div>
+          <h3>Agent core, 91 tools + 50-agent swarm</h3>
+          <p>Streaming SSE chat with a multi-iteration tool loop, deterministic fast paths, 10 specialist modes, memory + RAG, and tiered permissions (252 descriptors: 91 core + 161 local Cyber/AI-ML arsenal). The grouped swarm runs real deterministic local tools and exports an honest Markdown report.</p>
+          <div class="tags"><span class="tag">Tool calling</span><span class="tag">50-agent swarm</span><span class="tag">Arsenal</span></div>
+        </div>
+        <div class="card v">
+          <div class="ico">◈</div>
+          <h3>Biometric gate</h3>
+          <p>Voice verification from real audio with a spoken 3-word challenge, and face liveness across 6–60 frames (blink / smile / open-mouth). Passing issues an SQLite session enforced by middleware.</p>
+          <div class="tags"><span class="tag v">Voiceprint</span><span class="tag v">Liveness</span><span class="tag v">Sessions</span></div>
+        </div>
+        <div class="card g">
+          <div class="ico">✦</div>
+          <h3>Real OS control &amp; gestures</h3>
+          <p>Persistent Sway IPC Unix-socket pointer client (framed i3-ipc protocol) with swaymsg and xdotool fallbacks, plus local MediaPipe hand tracking, 39 remappable gestures, and adaptive double-clap detection.</p>
+          <div class="tags"><span class="tag g">Sway IPC</span><span class="tag g">MediaPipe</span><span class="tag g">Fallbacks</span></div>
+        </div>
+        <div class="card c">
+          <div class="ico">▤</div>
+          <h3>Model Lab</h3>
+          <p>Eval suites with deterministic assertions across configured providers. Latency, tokens, estimated cost, pass rate, worst-case budget checks before every call, run timeouts, regression compare, and Markdown/JSON export.</p>
+          <div class="tags"><span class="tag">Evals</span><span class="tag">Budget caps</span><span class="tag">Regression</span></div>
+        </div>
+        <div class="card a">
+          <div class="ico">⛨</div>
+          <h3>Security workbench</h3>
+          <p>Rules-of-Engagement scoping that fails closed (<span class="mono">ROE_REFUSAL</span>), REAL vs SIMULATED execution badges, 30 professional tools, offline crypto lab (hashes, JWT, URL/IP, XOR, encodings), and an audit chain.</p>
+          <div class="tags"><span class="tag a">ROE gating</span><span class="tag a">Audit chain</span><span class="tag a">Redaction</span></div>
+        </div>
+        <div class="card v">
+          <div class="ico">⚙</div>
+          <h3>Packaging &amp; quality</h3>
+          <p>Next.js standalone build, Electron main/preload bundled with esbuild spawning the server on loopback, multi-stage Docker image, ESLint 10 flat config, strict TypeScript, and 135 automated tests; the Docker image installs Python 3 for the 161 local arsenal tools.</p>
+          <div class="tags"><span class="tag v">Electron</span><span class="tag v">Docker</span><span class="tag v">Vitest</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE STUDY -->
+  <section id="case-study">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Case study</div>
+        <h2>AURA — Autonomous Universal Reasoning Assistant</h2>
+        <p>The short version: cloud assistants can't safely touch your machine, and DIY scripts can't be trusted with real actions. AURA is my answer — local-first, permissioned, evaluated, and honest about its limits.</p>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <h3>Architecture at a glance</h3>
+          <p>One deployable Next.js app; local SQLite via built-in <span class="mono">node:sqlite</span>; provider keys stay server-side; capability-probing OS backends.</p>
+          <div class="arch-flow" style="grid-template-columns: 1fr;">
+            <div class="arch-box">
+              <h4>Interface</h4>
+              <ul>
+                <li>Next.js 16 App Router · React 19 · TypeScript strict</li>
+                <li>Streaming chat, 14 views, 3D system graph, gesture runtime</li>
+              </ul>
+            </div>
+            <div class="arch-box">
+              <h4>Core services (68 routes)</h4>
+              <ul>
+                <li>Agent loop with deterministic routing + provider failover</li>
+                <li>252 tools (91 core + 161 Cyber/AI-ML arsenal) · 50-agent swarm · workflows · custom tools · MCP / Tool SDK</li>
+                <li>Middleware gate → <span class="mono">x-auth-session</span> → SQLite session factors</li>
+                <li>Voice: local TTS / Groq Orpheus / optional Internet Neural Voices + Whisper STT · Model Lab · Security workbench</li>
+              </ul>
+            </div>
+            <div class="arch-box">
+              <h4>Systems &amp; delivery</h4>
+              <ul>
+                <li>Persistent Sway IPC client + swaymsg / xdotool pointer backends</li>
+                <li>Electron standalone server spawn · multi-stage Docker image</li>
+                <li>28 Vitest files / 135 tests · 40-scenario benchmark</li>
+              </ul>
+            </div>
+          </div>
+          <div class="arch-note">Diagrams and docs live in the repo: architecture, API reference, security model, feature map, and developer guide.</div>
+        </div>
+
+        <div class="panel">
+          <h3>What I'd highlight in an interview</h3>
+          <ol>
+            <li><strong>Trust boundary that's real.</strong> Enrollment extracts features server-side; verification requires a fresh challenge and issues an opaque SQLite session. Client-asserted headers and old session-creation endpoints are ignored/rejected, with regression tests for those bypass attempts.</li>
+            <li><strong>Evaluation before trust.</strong> Model Lab checks worst-case USD cost before each provider call, always caps <span class="mono">max_tokens</span>, enforces per-call and overall timeouts, and keeps partial results with an explicit status.</li>
+            <li><strong>Reliable OS control.</strong> Three pointer backends with capability reporting, request timeouts, safe release-all semantics, and protocol-level tests against a real temp Unix socket server.</li>
+            <li><strong>Honest engineering.</strong> Limitations are written into the README (prototype voiceprint, installers pending, no offline ASR bundled) rather than hidden.</li>
+          </ol>
+          <div class="tags" style="margin-top:14px;">
+            <span class="tag">Next.js 16</span><span class="tag v">React 19</span><span class="tag g">SQLite</span><span class="tag a">Electron</span><span class="tag">MediaPipe</span><span class="tag v">Docker</span><span class="tag g">Vitest</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="problems">
+        <div class="card">
+          <div class="problem-num">PROBLEM 01</div>
+          <h3>Security theatre vs. a real gate</h3>
+          <p>An unlock screen means nothing if the browser can POST <span class="mono">{ unlocked: true }</span>. I moved all trust decisions server-side: real audio/landmark inputs, single-use challenges, liveness across time, short-lived sessions, and middleware enforcement on every execution surface.</p>
+        </div>
+        <div class="card">
+          <div class="problem-num">PROBLEM 02</div>
+          <h3>Desktop control that survives variation</h3>
+          <p>Wayland, Sway, X11 and missing binaries break naive automation. I built capability probing with three pointer backends, a framed Unix-socket IPC client, explicit notes about what's available, and safe press/release semantics that avoid stuck buttons.</p>
+        </div>
+        <div class="card">
+          <div class="problem-num">PROBLEM 03</div>
+          <h3>Evaluations that respect budget</h3>
+          <p>Model comparisons mislead without control over prompts, limits and cost. Model Lab uses deterministic assertions, conservative worst-case cost pre-checks, timeouts, redaction before storage, and run-to-run regression status on stable case IDs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Product tour</div>
+        <h2>Inside AURA</h2>
+        <p>Nine views from the working app. The images below are <strong>illustrative UI mockups</strong> built for this page — replace them with real captures from your running instance (the filenames are already wired up).</p>
+      </div>
+      <div class="gallery" id="galleryGrid">
+        <figure class="shot" data-caption="Home — orb assistant, quick actions, live system pulse">
+          <img src="screenshots/01-home.png" alt="AURA home dashboard mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Home</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Chat — streaming replies, tool call cards, markdown, voice input">
+          <img src="screenshots/02-chat.png" alt="AURA chat view mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Chat</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Visualisation — 3D system graph of actively running processes">
+          <img src="screenshots/03-visualisation.png" alt="AURA 3D system graph mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Visualisation</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Model Lab — eval suites, budget caps, run compare and export">
+          <img src="screenshots/04-model-lab.png" alt="AURA Model Lab mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Model Lab</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Gesture Control — 39 configurable gestures + embedded System Control">
+          <img src="screenshots/05-gesture.png" alt="AURA Gesture Control mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Gesture Control</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Voice &amp; Vault — voiceprint enrollment, face liveness challenges, server sessions">
+          <img src="screenshots/06-voice-vault.png" alt="AURA Voice and Vault mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Voice &amp; Vault</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Security — Rules of Engagement, REAL/SIMULATED connectors, offline crypto lab">
+          <img src="screenshots/07-security.png" alt="AURA Security workbench mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Security</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Memory &amp; Knowledge — saved memories, global facts, knowledge base">
+          <img src="screenshots/08-memory.png" alt="AURA Memory view mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Memory</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+        <figure class="shot" data-caption="Tools — 252 tool descriptors (91 core + 161 Cyber/AI-ML arsenal) with filters, pagination and permission tiers">
+          <img src="screenshots/09-tools.png" alt="AURA Tools view mockup" loading="lazy" onerror="this.style.opacity=.25" />
+          <figcaption class="cap"><strong>Tools</strong><span>Illustrative mockup</span></figcaption>
+        </figure>
+      </div>
+      <div class="gallery-note">Capture checklist and exact routes are in <span class="mono">portfolio/screenshots/README.md</span>. Click any image to enlarge.</div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Work with me</div>
+        <h2>Freelance &amp; pilot engagements</h2>
+        <p>Fixed-scope, milestone-based work. Whether you need an assistant that executes real tasks or clarity on which model/prompt is actually worth paying for, start with a short call.</p>
+      </div>
+      <div class="services">
+        <div class="service">
+          <h3>LLM Quality Audit</h3>
+          <div class="price">5–7 days · from $[500]</div>
+          <ul>
+            <li>20–30 test cases built from your real use cases</li>
+            <li>Run across up to 3 configured provider/model targets</li>
+            <li>Pass rate, latency, tokens, estimated cost</li>
+            <li>Biggest failure patterns + model/prompt recommendations</li>
+            <li>Re-runnable regression suite and report (Markdown/JSON)</li>
+          </ul>
+          <a class="btn" href="mailto:cyberspaceguardians@gmail.com?subject=LLM%20Quality%20Audit">Ask about an audit</a>
+        </div>
+        <div class="service featured">
+          <span class="badge-best">Most requested</span>
+          <h3>Assistant that does real things</h3>
+          <div class="price">2–3 weeks · from $[1,500]</div>
+          <ul>
+            <li>Custom tool-calling assistant around your workflow</li>
+            <li>3–5 tools/integrations (APIs, docs, internal systems)</li>
+            <li>Human confirmation for risky actions</li>
+            <li>Chat UI + backend, logging, deployment guide</li>
+            <li>Handover session + documentation</li>
+          </ul>
+          <a class="btn primary" href="mailto:cyberspaceguardians@gmail.com?subject=Custom%20AI%20Assistant">Discuss your assistant</a>
+        </div>
+        <div class="service">
+          <h3>AI MVP / Feature Build</h3>
+          <div class="price">2–4 weeks · from $[2,000]</div>
+          <ul>
+            <li>Next.js 16 + TypeScript + SQLite/Postgres</li>
+            <li>Streaming chat, RAG over docs, or agent tools</li>
+            <li>Tests, clean APIs, Docker/cloud deploy setup</li>
+            <li>Weekly checkpoints and written scope</li>
+            <li>Optional security hardening review add-on</li>
+          </ul>
+          <a class="btn" href="mailto:cyberspaceguardians@gmail.com?subject=AI%20MVP%20Build">Start a project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HONESTY / SECURITY -->
+  <section id="security">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Built responsibly</div>
+        <h2>Security &amp; honesty</h2>
+        <p>I target AI/LLM, full-stack, and security engineering roles. AURA demonstrates security engineering judgement — not claimed penetration-testing credentials. Real certifications and lab work are pursued separately.</p>
+      </div>
+      <div class="honest-grid">
+        <div class="panel">
+          <h3>Security engineering demonstrated in AURA</h3>
+          <ul>
+            <li><strong>Server-issued sessions only.</strong> Client-asserted auth headers are ignored; <span class="mono">create-session</span>/<span class="mono">unlock</span> calls are rejected (403). Middleware validates <span class="mono">x-auth-session</span> against SQLite.</li>
+            <li><strong>Fail-closed ROE gating.</strong> Target-touching tools call <span class="mono">requireScope</span> first and refuse with <span class="mono">ROE_REFUSAL</span> when no scope matches.</li>
+            <li><strong>Safe-by-construction custom tools.</strong> Expressions use an allow-listed parser (no <span class="mono">eval</span>/<span class="mono">new Function</span>); shell tools auto-promote to Tier 2 and argument injection is tested.</li>
+            <li><strong>Least surprise &amp; redaction.</strong> Secret redaction before display, speech, and stored eval output; REAL vs SIMULATED badges on security connectors; audit chain.</li>
+            <li><strong>Bypass tests.</strong> Regression tests cover header spoofing, weak/liveness-less biometric submissions, disabled tools, blocked filesystem paths, and ROE refusals.</li>
+          </ul>
+        </div>
+        <div class="panel limits">
+          <h3>Known limitations (stated up front)</h3>
+          <ul>
+            <li><strong>Voiceprint</strong> is a prototype signal-processing model (spectral + envelope) for single-user convenience — not forensic identity. Production would use ECAPA-TDNN + anti-spoofing.</li>
+            <li><strong>No offline ASR/TTS models bundled</strong> — speech uses local <span class="mono">espeak</span> or browser speech / Groq Whisper; the streaming ASR WebSocket route remains a 501 placeholder.</li>
+            <li><strong>Electron installers</strong> are pending the Electron binary download; the standalone build + esbuild bundle are verified.</li>
+            <li><strong>Camera/MediaPipe liveness</strong> needs a real browser with camera + microphone; not validated headlessly.</li>
+            <li><strong>Single-user scope</strong> — legacy multi-user/billing routes exist but are not the deployment model.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="sec-head" style="margin-top: 44px;">
+        <div class="eyebrow">Toolbox</div>
+        <h2>Skills</h2>
+      </div>
+      <div class="skill-groups">
+        <div class="skill-group">
+          <h4>AI / LLM</h4>
+          <div class="chips">
+            <span class="chip">Tool-calling agents</span><span class="chip">Prompt design</span><span class="chip">Model evaluation</span><span class="chip">RAG</span><span class="chip">Provider failover</span><span class="chip">Budget &amp; timeout controls</span><span class="chip">Speech pipeline</span><span class="chip">MediaPipe</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h4>Full-stack &amp; platform</h4>
+          <div class="chips">
+            <span class="chip">TypeScript (strict)</span><span class="chip">Next.js 16 App Router</span><span class="chip">React 19</span><span class="chip">Node.js</span><span class="chip">SQLite (node:sqlite)</span><span class="chip">SSE streaming</span><span class="chip">Tailwind CSS 4</span><span class="chip">Electron</span><span class="chip">Docker</span><span class="chip">Unix-socket IPC</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <h4>Security &amp; quality</h4>
+          <div class="chips">
+            <span class="chip">Session-based auth</span><span class="chip">Biometric liveness</span><span class="chip">ROE gating</span><span class="chip">Permission tiers</span><span class="chip">Secret redaction</span><span class="chip">Audit logging</span><span class="chip">Vitest</span><span class="chip">ESLint 10</span><span class="chip">GitHub Actions</span><span class="chip">Graceful degradation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <div class="eyebrow">Next step</div>
+          <h2>Have a role or project in mind?</h2>
+          <p>I'm open to AI/LLM engineering, full-stack and security engineering roles, plus selected freelance builds and a small local-first assistant pilot. Send a line about what you're working on — I usually reply within a day.</p>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="mailto:cyberspaceguardians@gmail.com">Email cyberspaceguardians@gmail.com</a>
+          <a class="btn" href="[Demo Video URL]" target="_blank" rel="noopener">▶ Watch demo</a>
+          <a class="btn" href="https://github.com/BHARGAV15008" target="_blank" rel="noopener">View code</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>© <span id="year">2026</span> Bhargav Jani · [City, Country] · <a href="mailto:cyberspaceguardians@gmail.com">cyberspaceguardians@gmail.com</a> · +91 94297 64046</div>
+    <div class="foot-links">
+      <a href="https://github.com/BHARGAV15008" target="_blank" rel="noopener">GitHub</a>
+      <a href="[LinkedIn URL]" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="[Portfolio URL]" target="_blank" rel="noopener">Portfolio</a>
+      <a href="https://github.com/BHARGAV15008/AURA-A-Personal-Assistant" target="_blank" rel="noopener">AURA source</a>
+    </div>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged mockup">
+  <img src="" alt="" id="lightboxImg" />
+  <div class="lb-cap" id="lightboxCap"></div>
+</div>
+
+<script>
+  (function () {
+    var menuBtn = document.getElementById('menuBtn');
+    var navLinks = document.getElementById('navLinks');
+    if (menuBtn && navLinks) {
+      menuBtn.addEventListener('click', function () { navLinks.classList.toggle('open'); });
+      navLinks.querySelectorAll('a').forEach(function (a) {
+        a.addEventListener('click', function () { navLinks.classList.remove('open'); });
+      });
+    }
+    var year = document.getElementById('year');
+    if (year) year.textContent = String(new Date().getFullYear());
+
+    var lb = document.getElementById('lightbox');
+    var lbImg = document.getElementById('lightboxImg');
+    var lbCap = document.getElementById('lightboxCap');
+    document.querySelectorAll('#galleryGrid .shot').forEach(function (fig) {
+      fig.addEventListener('click', function () {
+        var img = fig.querySelector('img');
+        if (!img) return;
+        lbImg.src = img.src;
+        lbImg.alt = img.alt || '';
+        lbCap.textContent = fig.getAttribute('data-caption') || '';
+        lb.classList.add('open');
+      });
+    });
+    lb.addEventListener('click', function () {
+      lb.classList.remove('open');
+      lbImg.src = '';
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { lb.classList.remove('open'); lbImg.src = ''; }
+    });
+  })();
+</script>
+</body>
+</html>
