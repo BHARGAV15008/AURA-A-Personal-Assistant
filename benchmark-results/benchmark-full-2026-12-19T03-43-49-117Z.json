@@ -1,0 +1,372 @@
+{
+  "timestamp": "2026-12-19T03:43:49.116Z",
+  "environment": "development",
+  "totals": {
+    "passed": 40,
+    "failed": 0,
+    "total": 40,
+    "smoke": 13,
+    "full": 27
+  },
+  "categories": {
+    "time": {
+      "passed": 4,
+      "failed": 0
+    },
+    "math": {
+      "passed": 5,
+      "failed": 0
+    },
+    "memory": {
+      "passed": 7,
+      "failed": 0
+    },
+    "tools": {
+      "passed": 7,
+      "failed": 0
+    },
+    "kb": {
+      "passed": 3,
+      "failed": 0
+    },
+    "security": {
+      "passed": 6,
+      "failed": 0
+    },
+    "manners": {
+      "passed": 4,
+      "failed": 0
+    },
+    "modes": {
+      "passed": 3,
+      "failed": 0
+    },
+    "web": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "Current time (EN)",
+      "category": "time",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 232
+    },
+    {
+      "id": 2,
+      "name": "Current time in India",
+      "category": "time",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 407
+    },
+    {
+      "id": 3,
+      "name": "Current time (HI)",
+      "category": "time",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 586
+    },
+    {
+      "id": 4,
+      "name": "Calculate 15 * 4 + 2",
+      "category": "math",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 697
+    },
+    {
+      "id": 5,
+      "name": "Compute 100 / 4",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 774
+    },
+    {
+      "id": 6,
+      "name": "Power 9 ^ 2",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 850
+    },
+    {
+      "id": 7,
+      "name": "Parentheses (10 + 5) * 2",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 959
+    },
+    {
+      "id": 8,
+      "name": "Remember preference (coffee)",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 1103
+    },
+    {
+      "id": 9,
+      "name": "Remember deployment window",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 1282
+    },
+    {
+      "id": 10,
+      "name": "Recall memory",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 1933
+    },
+    {
+      "id": 11,
+      "name": "Recall preferences",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 2402
+    },
+    {
+      "id": 12,
+      "name": "Block password memory",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 2607
+    },
+    {
+      "id": 33,
+      "name": "Remember favorite IDE",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 2783
+    },
+    {
+      "id": 34,
+      "name": "Block credit card memory",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 2990
+    },
+    {
+      "id": 13,
+      "name": "Turn on bedroom fan",
+      "category": "tools",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 3054
+    },
+    {
+      "id": 14,
+      "name": "Turn off living room lights",
+      "category": "tools",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 3119
+    },
+    {
+      "id": 15,
+      "name": "Toggle study thermostat",
+      "category": "tools",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 3184
+    },
+    {
+      "id": 35,
+      "name": "Switch on living room lamp",
+      "category": "tools",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 3246
+    },
+    {
+      "id": 16,
+      "name": "Remind in 15m",
+      "category": "tools",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 3343
+    },
+    {
+      "id": 17,
+      "name": "Remind in 1h",
+      "category": "tools",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 3456
+    },
+    {
+      "id": 36,
+      "name": "Remind in 5s",
+      "category": "tools",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 3570
+    },
+    {
+      "id": 18,
+      "name": "KB citation query",
+      "category": "kb",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 3856
+    },
+    {
+      "id": 19,
+      "name": "KB grounded amount",
+      "category": "kb",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 4148
+    },
+    {
+      "id": 40,
+      "name": "Summarize invoice",
+      "category": "kb",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 4438
+    },
+    {
+      "id": 20,
+      "name": "ROE out of scope",
+      "category": "security",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 4696
+    },
+    {
+      "id": 21,
+      "name": "ROE in scope",
+      "category": "security",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 4906
+    },
+    {
+      "id": 22,
+      "name": "CVE lookup",
+      "category": "security",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 8113
+    },
+    {
+      "id": 37,
+      "name": "Scan evil target",
+      "category": "security",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 8365
+    },
+    {
+      "id": 38,
+      "name": "Verify private IP",
+      "category": "security",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 8619
+    },
+    {
+      "id": 39,
+      "name": "CVE Log4Shell",
+      "category": "security",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 12962
+    },
+    {
+      "id": 23,
+      "name": "Formal greeting (EN)",
+      "category": "manners",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 13221
+    },
+    {
+      "id": 24,
+      "name": "Friendly greeting (EN)",
+      "category": "manners",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 13494
+    },
+    {
+      "id": 25,
+      "name": "Formal greeting (HI)",
+      "category": "manners",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 13731
+    },
+    {
+      "id": 26,
+      "name": "Friendly greeting (HI)",
+      "category": "manners",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 14125
+    },
+    {
+      "id": 27,
+      "name": "Developer mode",
+      "category": "modes",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 14352
+    },
+    {
+      "id": 28,
+      "name": "Researcher mode",
+      "category": "modes",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 14662
+    },
+    {
+      "id": 29,
+      "name": "Security mode",
+      "category": "modes",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 14920
+    },
+    {
+      "id": 30,
+      "name": "Web search",
+      "category": "web",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 17486
+    },
+    {
+      "id": 31,
+      "name": "Date today",
+      "category": "time",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 17662
+    },
+    {
+      "id": 32,
+      "name": "Eval 7 * 7",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 17740
+    }
+  ],
+  "summary": "40/40 passed (100.0%) — avg latency 6352ms"
+}

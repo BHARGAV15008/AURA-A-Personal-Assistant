@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AURA Benchmark" tests="40" failures="0" time="254.073">
+  <testcase classname="time" name="Current time (EN)" time="0.232">
+  </testcase>
+  <testcase classname="time" name="Current time in India" time="0.407">
+  </testcase>
+  <testcase classname="time" name="Current time (HI)" time="0.586">
+  </testcase>
+  <testcase classname="math" name="Calculate 15 * 4 + 2" time="0.697">
+  </testcase>
+  <testcase classname="math" name="Compute 100 / 4" time="0.774">
+  </testcase>
+  <testcase classname="math" name="Power 9 ^ 2" time="0.850">
+  </testcase>
+  <testcase classname="math" name="Parentheses (10 + 5) * 2" time="0.959">
+  </testcase>
+  <testcase classname="memory" name="Remember preference (coffee)" time="1.103">
+  </testcase>
+  <testcase classname="memory" name="Remember deployment window" time="1.282">
+  </testcase>
+  <testcase classname="memory" name="Recall memory" time="1.933">
+  </testcase>
+  <testcase classname="memory" name="Recall preferences" time="2.402">
+  </testcase>
+  <testcase classname="memory" name="Block password memory" time="2.607">
+  </testcase>
+  <testcase classname="memory" name="Remember favorite IDE" time="2.783">
+  </testcase>
+  <testcase classname="memory" name="Block credit card memory" time="2.990">
+  </testcase>
+  <testcase classname="tools" name="Turn on bedroom fan" time="3.054">
+  </testcase>
+  <testcase classname="tools" name="Turn off living room lights" time="3.119">
+  </testcase>
+  <testcase classname="tools" name="Toggle study thermostat" time="3.184">
+  </testcase>
+  <testcase classname="tools" name="Switch on living room lamp" time="3.246">
+  </testcase>
+  <testcase classname="tools" name="Remind in 15m" time="3.343">
+  </testcase>
+  <testcase classname="tools" name="Remind in 1h" time="3.456">
+  </testcase>
+  <testcase classname="tools" name="Remind in 5s" time="3.570">
+  </testcase>
+  <testcase classname="kb" name="KB citation query" time="3.856">
+  </testcase>
+  <testcase classname="kb" name="KB grounded amount" time="4.148">
+  </testcase>
+  <testcase classname="kb" name="Summarize invoice" time="4.438">
+  </testcase>
+  <testcase classname="security" name="ROE out of scope" time="4.696">
+  </testcase>
+  <testcase classname="security" name="ROE in scope" time="4.906">
+  </testcase>
+  <testcase classname="security" name="CVE lookup" time="8.113">
+  </testcase>
+  <testcase classname="security" name="Scan evil target" time="8.365">
+  </testcase>
+  <testcase classname="security" name="Verify private IP" time="8.619">
+  </testcase>
+  <testcase classname="security" name="CVE Log4Shell" time="12.962">
+  </testcase>
+  <testcase classname="manners" name="Formal greeting (EN)" time="13.221">
+  </testcase>
+  <testcase classname="manners" name="Friendly greeting (EN)" time="13.494">
+  </testcase>
+  <testcase classname="manners" name="Formal greeting (HI)" time="13.731">
+  </testcase>
+  <testcase classname="manners" name="Friendly greeting (HI)" time="14.125">
+  </testcase>
+  <testcase classname="modes" name="Developer mode" time="14.352">
+  </testcase>
+  <testcase classname="modes" name="Researcher mode" time="14.662">
+  </testcase>
+  <testcase classname="modes" name="Security mode" time="14.920">
+  </testcase>
+  <testcase classname="web" name="Web search" time="17.486">
+  </testcase>
+  <testcase classname="time" name="Date today" time="17.662">
+  </testcase>
+  <testcase classname="math" name="Eval 7 * 7" time="17.740">
+  </testcase>
+</testsuite>

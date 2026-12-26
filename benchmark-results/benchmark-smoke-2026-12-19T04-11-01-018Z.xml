@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="AURA Benchmark" tests="13" failures="0" time="31.466">
+  <testcase classname="time" name="Current time (EN)" time="0.205">
+  </testcase>
+  <testcase classname="time" name="Current time in India" time="0.315">
+  </testcase>
+  <testcase classname="time" name="Current time (HI)" time="0.461">
+  </testcase>
+  <testcase classname="math" name="Calculate 15 * 4 + 2" time="0.982">
+  </testcase>
+  <testcase classname="math" name="Compute 100 / 4" time="1.189">
+  </testcase>
+  <testcase classname="math" name="Power 9 ^ 2" time="1.253">
+  </testcase>
+  <testcase classname="math" name="Parentheses (10 + 5) * 2" time="1.352">
+  </testcase>
+  <testcase classname="memory" name="Remember preference (coffee)" time="1.640">
+  </testcase>
+  <testcase classname="memory" name="Remember deployment window" time="1.920">
+  </testcase>
+  <testcase classname="memory" name="Recall memory" time="5.172">
+  </testcase>
+  <testcase classname="memory" name="Recall preferences" time="5.426">
+  </testcase>
+  <testcase classname="memory" name="Block password memory" time="5.665">
+  </testcase>
+  <testcase classname="memory" name="Remember favorite IDE" time="5.886">
+  </testcase>
+</testsuite>

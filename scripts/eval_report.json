@@ -1,0 +1,20 @@
+{
+  "benchmark": {
+    "benchmarkFile": "tests/agent-loop-and-40-benchmark.test.ts",
+    "scenarioCount": 40,
+    "gateTargetCount": 40,
+    "complete": true
+  },
+  "noEmojis": {
+    "passed": true,
+    "hits": []
+  },
+  "costDiscipline": {
+    "passed": true,
+    "blendedVariableUsdPerMau": 0.919,
+    "breakEvenMau": 4159
+  },
+  "latencyBudgetTargetMs": 1200,
+  "sampleP50TargetMs": 740,
+  "allGatesPassed": true
+}

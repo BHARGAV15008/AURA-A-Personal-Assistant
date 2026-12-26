@@ -1,0 +1,136 @@
+{
+  "timestamp": "2026-12-19T14:40:24.009Z",
+  "environment": "development",
+  "totals": {
+    "passed": 13,
+    "failed": 0,
+    "total": 13,
+    "smoke": 13,
+    "full": 27
+  },
+  "categories": {
+    "time": {
+      "passed": 3,
+      "failed": 0
+    },
+    "math": {
+      "passed": 4,
+      "failed": 0
+    },
+    "memory": {
+      "passed": 5,
+      "failed": 0
+    },
+    "tools": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "Current time (EN)",
+      "category": "time",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 224
+    },
+    {
+      "id": 2,
+      "name": "Current time in India",
+      "category": "time",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 333
+    },
+    {
+      "id": 3,
+      "name": "Current time (HI)",
+      "category": "time",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 477
+    },
+    {
+      "id": 4,
+      "name": "Calculate 15 * 4 + 2",
+      "category": "math",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 996
+    },
+    {
+      "id": 5,
+      "name": "Compute 100 / 4",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 1202
+    },
+    {
+      "id": 6,
+      "name": "Power 9 ^ 2",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 1267
+    },
+    {
+      "id": 7,
+      "name": "Parentheses (10 + 5) * 2",
+      "category": "math",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 1374
+    },
+    {
+      "id": 8,
+      "name": "Remember preference (coffee)",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 1667
+    },
+    {
+      "id": 9,
+      "name": "Remember deployment window",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 1941
+    },
+    {
+      "id": 10,
+      "name": "Recall memory",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 8120
+    },
+    {
+      "id": 11,
+      "name": "Recall preferences",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 8392
+    },
+    {
+      "id": 12,
+      "name": "Block password memory",
+      "category": "memory",
+      "tier": "smoke",
+      "pass": true,
+      "latencyMs": 8689
+    },
+    {
+      "id": 33,
+      "name": "Remember favorite IDE",
+      "category": "memory",
+      "tier": "full",
+      "pass": true,
+      "latencyMs": 8953
+    }
+  ],
+  "summary": "13/13 passed (100.0%) — avg latency 3357ms"
+}

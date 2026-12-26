@@ -1,0 +1,46 @@
+{
+  "prices": {
+    "glm_4_6_input_per_m": 0.6,
+    "glm_4_6_cached_input_per_m": 0.11,
+    "glm_4_6_output_per_m": 2.2,
+    "glm_4_5v_input_per_m": 0.6,
+    "glm_4_5v_output_per_m": 1.8,
+    "glm_air_input_per_m": 0.2,
+    "glm_air_output_per_m": 0.6,
+    "glm_asr_per_min": 0.0024,
+    "tts_per_min": 0.015
+  },
+  "prompt_cache_hit_rate": 0.7,
+  "blended_variable_usd_per_mau": 0.919,
+  "arpu_usd": 2.3916,
+  "break_even_mau": 4159,
+  "scale_table": [
+    {
+      "mau": 1000,
+      "llm_voice_usd": 919,
+      "infra_usd": 60,
+      "total_cost_usd": 979,
+      "cost_per_mau_usd": 0.98,
+      "revenue_usd": 2392,
+      "gross_margin_pct": 59.1
+    },
+    {
+      "mau": 10000,
+      "llm_voice_usd": 9190,
+      "infra_usd": 300,
+      "total_cost_usd": 9490,
+      "cost_per_mau_usd": 0.95,
+      "revenue_usd": 23916,
+      "gross_margin_pct": 60.3
+    },
+    {
+      "mau": 100000,
+      "llm_voice_usd": 91900,
+      "infra_usd": 2300,
+      "total_cost_usd": 94200,
+      "cost_per_mau_usd": 0.94,
+      "revenue_usd": 239162,
+      "gross_margin_pct": 60.6
+    }
+  ]
+}
