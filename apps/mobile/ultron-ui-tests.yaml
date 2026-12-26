@@ -1,0 +1,15 @@
+# open-tool/ultron UI Test Contract for AURA Android Shell (Phase 4)
+suite: aura-android-smoke
+targetApp: com.aura.assistant
+scenarios:
+  - id: ptt-chat-turn
+    steps:
+      - tap: prompt_input
+      - type: "What time is it?"
+      - tap: send_button
+      - assertVisible: tool_chip_get_time
+  - id: device-tile-toggle
+    steps:
+      - navigate: home
+      - tap: device_bedroom_fan
+      - assertState: on

@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - AURA_DB_PATH=/app/data/aura.db
+    volumes:
+      - aura_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  aura_data:
