@@ -110,6 +110,7 @@ export class BenchmarkRunner {
   private kbDocId: string | null = null;
   private roeId: string | null = null;
   private results: BenchmarkResult[] = [];
+  private ranScenarios: BenchmarkScenario[] = [];
 
   async setup(): Promise<void> {
     // Clean up any existing benchmark data
@@ -172,6 +173,7 @@ export class BenchmarkRunner {
   async run(tier: 'smoke' | 'full' = 'full'): Promise<BenchmarkReport> {
     await this.setup();
     this.results = [];
+    this.ranScenarios = [];
 
     const scenariosToRun = SCENARIOS.filter(s => s.tier === tier || tier === 'full');
     const startTotal = Date.now();
@@ -180,6 +182,7 @@ export class BenchmarkRunner {
       const result = await this.runScenario(scenario);
       result.latencyMs = Date.now() - startTotal; // Total elapsed, individual measured in runScenario
       this.results.push(result);
+      this.ranScenarios.push(scenario);
 
       // Log progress
       const status = result.pass ? '✅' : '❌';
@@ -200,14 +203,14 @@ export class BenchmarkRunner {
     const total = this.results.length;
 
     const categories: Record<string, { passed: number; failed: number }> = {};
-    for (const result of this.results) {
-      const scenario = SCENARIOS.find(s => s.id === (this.results.indexOf(result) + 1));
+    this.results.forEach((result, i) => {
+      const scenario = this.ranScenarios[i];
       if (scenario) {
         if (!categories[scenario.category]) categories[scenario.category] = { passed: 0, failed: 0 };
         if (result.pass) categories[scenario.category].passed++;
         else categories[scenario.category].failed++;
       }
-    }
+    });
 
     const smokeCount = SCENARIOS.filter(s => s.tier === 'smoke').length;
     const fullCount = SCENARIOS.filter(s => s.tier === 'full').length;
@@ -220,7 +223,7 @@ export class BenchmarkRunner {
       totals: { passed, failed, total, smoke: smokeCount, full: fullCount },
       categories,
       scenarios: this.results.map((r, i) => {
-        const scenario = SCENARIOS[i];
+        const scenario = this.ranScenarios[i];
         return {
           id: scenario.id,
           name: scenario.name,
