@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { executeTool, getToolDescriptors, TOOL_DESCRIPTORS } from '../src/lib/tools';
 import { evaluateExpression } from '../src/lib/safe-expr';
@@ -152,9 +154,18 @@ describe('Tool Registry Contract Suite', () => {
     expect(review.ok).toBe(true);
     expect((review.data as { counts: { high: number } }).counts.high).toBeGreaterThan(0);
 
-    const repo = await executeTool('repo_scan', {});
-    expect(repo.ok).toBe(true);
-    expect((repo.data as { fileCount: number }).fileCount).toBeGreaterThan(0);
+    const workspace = path.join(process.cwd(), 'data', 'workspace');
+    fs.mkdirSync(workspace, { recursive: true });
+    const repoFixture = path.join(workspace, 'aura-tool-contract-fixture.ts');
+    fs.writeFileSync(repoFixture, '// TODO: repo scan fixture\nexport const ok = true;\n');
+    try {
+      const repo = await executeTool('repo_scan', {});
+      expect(repo.ok).toBe(true);
+      expect((repo.data as { fileCount: number }).fileCount).toBeGreaterThan(0);
+      expect((repo.data as { languageCounts: Record<string, number> }).languageCounts.TypeScript).toBeGreaterThan(0);
+    } finally {
+      fs.rmSync(repoFixture, { force: true });
+    }
 
     const scoped = await executeTool('dns_recon', { target: 'unscoped.example.net' });
     expect(scoped.ok).toBe(false);
