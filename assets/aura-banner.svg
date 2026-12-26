@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380">
+  <defs>
+    <radialGradient id="bg" cx="76%" cy="45%" r="85%">
+      <stop offset="0%" stop-color="#0b2545"/>
+      <stop offset="45%" stop-color="#050b1d"/>
+      <stop offset="100%" stop-color="#02040c"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="38%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="0.16" stop-color="#e0f2fe"/>
+      <stop offset="0.34" stop-color="#38bdf8"/>
+      <stop offset="0.58" stop-color="#4f46e5"/>
+      <stop offset="0.82" stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#050816"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#4f46e5" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#020617" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="txt" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="48%" stop-color="#a5b4fc"/>
+      <stop offset="100%" stop-color="#d8b4fe"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#7dd3fc" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#d8b4fe" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#1e293b" stroke-opacity="0.28" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="soft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <rect width="1280" height="380" fill="url(#bg)"/>
+  <rect width="1280" height="380" fill="url(#grid)" opacity="0.75"/>
+  <circle cx="1000" cy="178" r="270" fill="url(#aura)"/>
+
+  <!-- stars -->
+  <g fill="#e2e8f0">
+    <circle cx="86" cy="54" r="1.7" opacity="0.8"/><circle cx="204" cy="102" r="1.2" opacity="0.6"/>
+    <circle cx="330" cy="42" r="1.4" opacity="0.7"/><circle cx="520" cy="70" r="1.9" opacity="0.55"/>
+    <circle cx="640" cy="36" r="1.2" opacity="0.8"/><circle cx="748" cy="112" r="1.6" opacity="0.7"/>
+    <circle cx="858" cy="48" r="1.3" opacity="0.65"/><circle cx="1136" cy="58" r="1.9" opacity="0.8"/>
+    <circle cx="1218" cy="130" r="1.3" opacity="0.6"/><circle cx="1164" cy="304" r="1.7" opacity="0.75"/>
+    <circle cx="1098" cy="340" r="1.2" opacity="0.55"/><circle cx="862" cy="336" r="1.5" opacity="0.65"/>
+    <circle cx="694" cy="316" r="1.2" opacity="0.6"/><circle cx="566" cy="340" r="1.6" opacity="0.5"/>
+    <circle cx="438" cy="306" r="1.3" opacity="0.6"/><circle cx="72" cy="306" r="1.6" opacity="0.55"/>
+    <circle cx="164" cy="338" r="1.2" opacity="0.6"/><circle cx="282" cy="350" r="1.7" opacity="0.45"/>
+    <circle cx="1216" cy="230" r="1.2" opacity="0.6"/><circle cx="934" cy="82" r="1.2" opacity="0.7"/>
+  </g>
+
+  <!-- orbital rings -->
+  <g transform="translate(1000 180)" fill="none">
+    <ellipse rx="168" ry="54" stroke="#7dd3fc" stroke-opacity="0.34" stroke-width="1.2" transform="rotate(-24)"/>
+    <ellipse rx="214" ry="70" stroke="#a5b4fc" stroke-opacity="0.28" stroke-width="1.2" transform="rotate(28)"/>
+    <ellipse rx="258" ry="86" stroke="#67e8f9" stroke-opacity="0.2" stroke-width="1.1" transform="rotate(6)"/>
+    <circle r="196" fill="none" stroke="#64748b" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="2 7"/>
+    <circle r="285" fill="none" stroke="#64748b" stroke-opacity="0.1" stroke-width="1" stroke-dasharray="1 9"/>
+
+    <!-- orbit beads -->
+    <circle cx="143" cy="-79" r="4.5" fill="#f0f9ff"/>
+    <circle cx="143" cy="-79" r="13" fill="#7dd3fc" opacity="0.28" filter="url(#soft2)"/>
+    <circle cx="-186" cy="51" r="3.8" fill="#e0e7ff"/>
+    <circle cx="-186" cy="51" r="11" fill="#a5b4fc" opacity="0.25" filter="url(#soft2)"/>
+    <circle cx="238" cy="31" r="3.4" fill="#cffafe"/>
+  </g>
+
+  <!-- host core -->
+  <circle cx="1000" cy="180" r="92" fill="#38bdf8" opacity="0.24" filter="url(#soft)"/>
+  <circle cx="1000" cy="180" r="62" fill="url(#orb)"/>
+  <circle cx="1000" cy="180" r="62" fill="none" stroke="#bae6fd" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M 956 146 A 48 48 0 0 1 1008 131" fill="none" stroke="#f0f9ff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+  <!-- lens flare -->
+  <rect x="944" y="179" width="112" height="2" fill="#e0f2fe" opacity="0.5" filter="url(#soft2)"/>
+  <circle cx="1000" cy="180" r="13" fill="#ffffff" opacity="0.72" filter="url(#soft2)"/>
+  <!-- rays -->
+  <g stroke="#7dd3fc" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round">
+    <line x1="1000" y1="100" x2="1000" y2="56"/><line x1="1064" y1="116" x2="1098" y2="82"/>
+    <line x1="1082" y1="180" x2="1126" y2="180"/><line x1="1064" y1="244" x2="1098" y2="278"/>
+    <line x1="1000" y1="260" x2="1000" y2="304"/><line x1="936" y1="244" x2="902" y2="278"/>
+    <line x1="918" y1="180" x2="874" y2="180"/><line x1="936" y1="116" x2="902" y2="82"/>
+  </g>
+
+  <!-- text block -->
+  <text x="72" y="100" font-family="DejaVu Sans, sans-serif" font-size="15" font-weight="bold" letter-spacing="6" fill="#67e8f9">LOCAL-FIRST PERSONAL AI</text>
+  <text x="68" y="196" font-family="DejaVu Sans, sans-serif" font-size="92" font-weight="bold" letter-spacing="2" fill="url(#txt)">AURA</text>
+  <text x="74" y="242" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="bold" fill="#e2e8f0">Autonomous Universal Reasoning Assistant</text>
+  <text x="74" y="278" font-family="DejaVu Sans, sans-serif" font-size="15" fill="#94a3b8">Chat · Voice Studio · Biometrics · Gesture &amp; OS Control · 3D Big Bang Universe · Model Lab</text>
+  <rect x="74" y="304" width="540" height="1" fill="url(#line)"/>
+
+  <!-- chips -->
+  <g font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="bold">
+    <rect x="74" y="322" width="152" height="28" rx="14" fill="#0f172a" stroke="#38bdf855" stroke-width="1"/>
+    <text x="150" y="340.5" text-anchor="middle" fill="#bae6fd">252 TOOL DESCRIPTORS</text>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="bold">
+    <rect x="238" y="322" width="140" height="28" rx="14" fill="#0f172a" stroke="#818cf855" stroke-width="1"/>
+    <text x="308" y="340.5" text-anchor="middle" fill="#c7d2fe">50-AGENT SWARM</text>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="bold">
+    <rect x="390" y="322" width="132" height="28" rx="14" fill="#0f172a" stroke="#c084fc55" stroke-width="1"/>
+    <text x="456" y="340.5" text-anchor="middle" fill="#e9d5ff">135 TESTS PASSING</text>
+  </g>
+  <g font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="bold">
+    <rect x="534" y="322" width="146" height="28" rx="14" fill="#0f172a" stroke="#34d39955" stroke-width="1"/>
+    <text x="607" y="340.5" text-anchor="middle" fill="#a7f3d0">40/40 BENCHMARK</text>
+  </g>
+</svg>
