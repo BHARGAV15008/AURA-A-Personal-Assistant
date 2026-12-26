@@ -595,7 +595,7 @@ npm run test          # Vitest suite
 npm run typecheck     # next typegen && tsc --noEmit
 npm run lint          # ESLint flat config
 npm run bench:smoke   # fast benchmark gate
-npm run bench:full    # full 27-scenario benchmark
+npm run bench:full    # full 40-scenario benchmark (13 smoke + 27 full)
 ```
 
 CI (`.github/workflows/benchmark.yml`) runs lint/typecheck, unit tests, benchmark smoke, production build, nightly/main full benchmark, and Docker image build on pushes to `main`.
