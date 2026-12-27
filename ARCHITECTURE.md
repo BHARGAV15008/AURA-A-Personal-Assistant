@@ -1,6 +1,6 @@
 # AURA Architecture
 
-Single-user, local-first Next.js application implementing the assistant described in the reference blueprint (`02_AURA_Architecture_Blueprint.pdf`).
+Single-user, local-first Next.js application implementing the AURA assistant runtime.
 
 ## Runtime layers
 

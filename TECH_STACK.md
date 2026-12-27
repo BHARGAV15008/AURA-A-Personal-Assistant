@@ -44,9 +44,9 @@ This document describes the **actual technologies, libraries, runtime services, 
 | Streaming | Server-Sent Events (SSE) | Token, tool-call, tool-result, citation events |
 | Markdown | `react-markdown` + `remark-gfm` | Tables, task lists, code blocks |
 | Icons | `lucide-react` | Consistent outline icon set |
-| 3D Big Bang universe | Custom 2D-canvas 3D engine (`SystemGraph3D.tsx`, `system-graph/universe3d.ts`, `DetailsPanel.tsx`) | No Three.js dependency; hollow hex-portal core, nested tilted orbit lanes with lane guides, camera presets, 360° rotation, free pan, 0.35x–4.0x zoom, curved plasma links, peak-zoom cards, fullscreen, interactive architecture/flow diagrams |
+| 3D Big Bang universe | Custom 2D-canvas 3D engine (`SystemGraph3D.tsx`, `system-graph/universe3d.ts`, `DetailsPanel.tsx`) | No Three.js dependency; hollow crystalline Star-Octahedron core, nested tilted orbit lanes with lane guides, camera presets, 360° rotation, free pan, 0.35x–4.0x zoom, curved plasma links, peak-zoom cards, fullscreen, interactive architecture/flow diagrams |
 | Gesture symbols | SVG/CSS components (`GestureVisuals.tsx`) | Animated illustrative hand symbols |
-| Assistant visuals | `AuraOrb`, `AuraHumanoid`, `AuraCore`, `Waveform` | Orb / humanoid display modes |
+| Brand & assistant visuals | `AuraBrandLogo`, `AuraOrb`, `AuraHumanoid`, `AuraCore`, `Waveform` | Holographic 24-tick azimuth crest, Star-Octahedron orb, and humanoid display modes |
 | Camera runtime | `GestureRuntimeProvider`, `VisionModePanel`, `mediapipe-client.ts` | Background camera loop; throttled when tab is hidden |
 
 **Views (14 sidebar entries):** Home, Dashboard, Chat, Voice & Vault, Digitalisation, Visualisation, Memory, Knowledge, Tools, Model Lab, Agents & Tasks, Security, Gesture Control (includes embedded System Control), Settings. A `Ctrl/⌘+K` command palette is available globally.

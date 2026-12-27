@@ -1,6 +1,6 @@
 # AURA API Reference (condensed, prototype-verified)
 
-Full tables + JSON examples: `04_AURA_Developer_Guide.pdf` (reference developer guide). Implementation details for implemented behaviour are documented inline below.
+Implementation details for all active REST, SSE, WebSocket, and MCP endpoints are documented inline below.
 
 Streaming endpoints emit typed SSE events: `token` · `tool_call` · `tool_result` · `citation` · `done` (incl. latency_ms).
 
