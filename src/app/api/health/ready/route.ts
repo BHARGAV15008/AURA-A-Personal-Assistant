@@ -19,10 +19,7 @@ export async function GET() {
       promptCache: getPromptCacheStats(),
       timestamp: new Date().toISOString(),
     });
-  } catch (err) {
-    return Response.json(
-      { status: 'degraded', db: 'error', error: err instanceof Error ? err.message : 'db_error' },
-      { status: 503 }
-    );
+  } catch {
+    return Response.json({ status: 'degraded', db: 'error' }, { status: 503 });
   }
 }

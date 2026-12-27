@@ -196,13 +196,16 @@ export function createActionReceipt(input: {
     input.reversibleHours && input.reversibleHours > 0
       ? new Date(Date.now() + input.reversibleHours * 3_600_000).toISOString()
       : null;
-  const undoPayloadJson = input.undoPayload ? JSON.stringify(input.undoPayload) : null;
+  const safeArgsSummary = redactSensitiveOutput(input.argsSummary).sanitized;
+  const undoPayloadJson = input.undoPayload
+    ? redactSensitiveOutput(JSON.stringify(input.undoPayload)).sanitized
+    : null;
   const userId = input.userId || 'default';
 
   db.prepare(
     `INSERT INTO action_receipts (id, user_id, tool, tier, args_summary, status, reversible_until, undo_payload_json, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(id, userId, input.tool, input.tier, input.argsSummary, input.status, reversibleUntil, undoPayloadJson, createdAt);
+  ).run(id, userId, input.tool, input.tier, safeArgsSummary, input.status, reversibleUntil, undoPayloadJson, createdAt);
 
   // Also write to immutable audit chain
   if (input.args && input.result) {
@@ -213,7 +216,7 @@ export function createActionReceipt(input: {
       tier: input.tier,
       argsHash: hashArgs(input.args),
       resultHash: hashResult(input.result),
-      metadata: { status: input.status, reversibleUntil, argsSummary: input.argsSummary },
+      metadata: { status: input.status, reversibleUntil, argsSummary: safeArgsSummary },
     });
   }
 
@@ -222,7 +225,7 @@ export function createActionReceipt(input: {
     userId,
     tool: input.tool,
     tier: input.tier,
-    argsSummary: input.argsSummary,
+    argsSummary: safeArgsSummary,
     status: input.status,
     reversibleUntil,
     undoPayloadJson,
@@ -251,10 +254,11 @@ export function listActionReceipts(userId = 'default'): ActionReceipt[] {
     userId: r.user_id,
     tool: r.tool,
     tier: r.tier,
-    argsSummary: r.args_summary,
+    // Defensive redaction for receipts written before redaction-on-write existed.
+    argsSummary: redactSensitiveOutput(r.args_summary).sanitized,
     status: r.status,
     reversibleUntil: r.reversible_until,
-    undoPayloadJson: r.undo_payload_json,
+    undoPayloadJson: r.undo_payload_json ? redactSensitiveOutput(r.undo_payload_json).sanitized : null,
     createdAt: r.created_at,
   }));
 }

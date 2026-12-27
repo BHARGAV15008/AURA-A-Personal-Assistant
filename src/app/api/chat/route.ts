@@ -4,7 +4,7 @@ import { hasAuthorizedExecutionSession } from '@/lib/auth-gate';
 import { getDb, getSettings } from '@/lib/db';
 import { runAgentLoop } from '@/lib/llm';
 import { extractAndStoreMemoriesAsync } from '@/lib/memory-extract';
-import { checkRateLimit, consumeQuota, createActionReceipt } from '@/lib/policy';
+import { checkRateLimit, consumeQuota, createActionReceipt, redactSensitiveOutput } from '@/lib/policy';
 import { INSTANT_TOOL_TIERS, runInstantCommand } from '@/lib/instant-commands';
 import type { AuraSettings, KbSearchHit } from '@/lib/types';
 
@@ -261,7 +261,8 @@ export async function POST(req: Request) {
           extractedMemories: extracted.length,
         });
       } catch (err) {
-        send('token', { delta: err instanceof Error ? err.message : 'Unexpected agent loop error.' });
+        const message = err instanceof Error ? err.message : 'Unexpected agent loop error.';
+        send('token', { delta: redactSensitiveOutput(message).sanitized });
         send('done', { latency_ms: Date.now() - startedAt, error: true });
       } finally {
         controller.close();

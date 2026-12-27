@@ -18,7 +18,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const rawBody = await req.text();
   const signature = req.headers.get('x-razorpay-signature');
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || 'aura-dev-razorpay-secret';
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim();
 
   let parsed: {
     event?: string;
@@ -33,8 +33,12 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Invalid JSON payload.' }, { status: 400 });
   }
 
-  // Verify Razorpay webhook HMAC-SHA256 when signature header is provided
+  // Verify Razorpay webhook HMAC-SHA256 when signature header is provided.
+  // Fail closed when no signing secret is configured (never use a default).
   if (signature) {
+    if (!webhookSecret) {
+      return Response.json({ error: 'Razorpay webhook verification is not configured.' }, { status: 503 });
+    }
     const expected = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
     const sigBuf = Buffer.from(signature);
     const expBuf = Buffer.from(expected);

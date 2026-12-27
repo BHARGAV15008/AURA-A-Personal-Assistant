@@ -16,11 +16,12 @@ import {
   createTokens,
   TIER_LIMITS,
 } from '../src/lib/auth';
-import { getDb } from '../src/lib/db';
+import { getDb, getSettings, updateSettings } from '../src/lib/db';
 import { handleMcpRpc } from '../src/lib/mcp';
 import {
   checkRateLimit,
   consumeQuota,
+  createActionReceipt,
   listActionReceipts,
   redactSensitiveOutput,
   undoActionReceipt,
@@ -168,5 +169,62 @@ describe('Auth, Policy, Receipts & MCP Bridge Suite', () => {
     expect(TIER_LIMITS.pro.dailyChat).toBe(-1);
     expect(TIER_LIMITS.pro.dailyAgent).toBe(-1);
     expect(TIER_LIMITS.pro.dailyVoiceMin).toBe(-1);
+  });
+});
+describe('Secret handling & fail-closed configuration', () => {
+  it('masks provider keys in the privacy export and redacts stored receipts', async () => {
+    const privacy = await import('../src/app/api/privacy/route');
+    const { sanitizeSettingsForClient } = await import('../src/lib/settings-public');
+    const previousKey = getSettings('default').customAiApiKey || '';
+    const secretKey = 'sk-privacy-export-1234567890abcdef';
+    updateSettings('default', { customAiApiKey: secretKey });
+    try {
+      const res = await privacy.GET(new Request('http://localhost/api/privacy'));
+      const text = await res.text();
+      expect(text).not.toContain(secretKey);
+      const payload = JSON.parse(text) as {
+        settings: { customAiApiKey: string; hasCustomAiApiKey: boolean };
+      };
+      expect(payload.settings.customAiApiKey).toBe('********');
+      expect(payload.settings.hasCustomAiApiKey).toBe(true);
+      expect(sanitizeSettingsForClient(getSettings('default')).customAiApiKey).toBe('********');
+    } finally {
+      updateSettings('default', { customAiApiKey: previousKey });
+    }
+
+    const receipt = createActionReceipt({
+      tool: 'http_request',
+      tier: 1,
+      argsSummary: 'password=hunter2 token=sk-abcdefghijklmnopqrstuvwx',
+      status: 'executed',
+    });
+    expect(receipt.argsSummary).not.toContain('hunter2');
+    expect(receipt.argsSummary).not.toContain('sk-abcdefghijklmnopqrstuvwx');
+    const stored = listActionReceipts('default').find((r) => r.id === receipt.id);
+    expect(stored?.argsSummary).not.toContain('hunter2');
+    expect(stored?.argsSummary).not.toContain('sk-abcdefghijklmnopqrstuvwx');
+  });
+
+  it('fails closed for signed billing webhooks when RAZORPAY_WEBHOOK_SECRET is unset', async () => {
+    const billing = await import('../src/app/api/billing/route');
+    const previous = process.env.RAZORPAY_WEBHOOK_SECRET;
+    delete process.env.RAZORPAY_WEBHOOK_SECRET;
+    try {
+      const req = new Request('http://localhost/api/billing', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-razorpay-signature': 'deadbeef' },
+        body: JSON.stringify({
+          event: 'payment.captured',
+          payload: { payment: { entity: { notes: { userId: 'default', plan: 'pro' } } } },
+        }),
+      });
+      const res = await billing.POST(req);
+      expect(res.status).toBe(503);
+      const json = (await res.json()) as { error: string };
+      expect(json.error).toContain('not configured');
+    } finally {
+      if (previous === undefined) delete process.env.RAZORPAY_WEBHOOK_SECRET;
+      else process.env.RAZORPAY_WEBHOOK_SECRET = previous;
+    }
   });
 });

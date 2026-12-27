@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { resolveUserFromRequest } from '@/lib/auth';
 import { getDb, getSettings } from '@/lib/db';
+import { sanitizeSettingsForClient } from '@/lib/settings-public';
 import { listDigitalisedDocs } from '@/lib/digitalisation';
 import { listMemories } from '@/lib/memory-extract';
 import { listActionReceipts } from '@/lib/policy';
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
     exportedAt: new Date().toISOString(),
     residencyRegion: process.env.AURA_REGION || 'ap-south-1',
     user: ctx.user ?? { id: 'default', displayName: 'Local Prototype User', tier: ctx.tier },
-    settings: getSettings(ctx.userId),
+    settings: sanitizeSettingsForClient(getSettings(ctx.userId)),
     memories: listMemories(profileId),
     kbDocuments: listKbDocuments(),
     digitalisedDocs: listDigitalisedDocs().map((d) => ({

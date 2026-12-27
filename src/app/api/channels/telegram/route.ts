@@ -1,5 +1,6 @@
 import { getSettings } from '@/lib/db';
 import { runAgentLoop } from '@/lib/llm';
+import { redactSensitiveOutput } from '@/lib/policy';
 
 export const runtime = 'nodejs';
 
@@ -98,7 +99,8 @@ export async function POST(req: Request) {
       'default'
     );
   } catch (err) {
-    reply = `Sorry, I hit an error: ${err instanceof Error ? err.message : 'unknown error'}`;
+    const message = err instanceof Error ? err.message : 'unknown error';
+    reply = `Sorry, I hit an error: ${redactSensitiveOutput(message).sanitized}`;
   }
 
   const sent = await sendTelegramMessage(token, chatId, reply || 'Done.');

@@ -1,5 +1,6 @@
 import { resolveUserFromRequest } from '@/lib/auth';
 import { getSettings, updateSettings } from '@/lib/db';
+import { sanitizeSettingsForClient } from '@/lib/settings-public';
 import type { AuraSettings, LlmProviderOption } from '@/lib/types';
 
 export const runtime = 'nodejs';
@@ -17,14 +18,6 @@ const VALID_PROVIDERS: LlmProviderOption[] = [
   'custom',
   'local',
 ];
-
-function sanitizeSettingsForClient(s: AuraSettings) {
-  return {
-    ...s,
-    customAiApiKey: s.customAiApiKey ? '********' : '',
-    hasCustomAiApiKey: Boolean(s.customAiApiKey),
-  };
-}
 
 function getAuthCtx(req: Request) {
   return resolveUserFromRequest(req);

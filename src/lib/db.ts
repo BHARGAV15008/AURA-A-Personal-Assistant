@@ -364,9 +364,24 @@ function initSchema(db: DatabaseSyncType): void {
 export function getDb(): DatabaseSyncType {
   if (!globalForDb.__auraDb) {
     const dbPath = process.env.AURA_DB_PATH || path.join(process.cwd(), 'data', 'aura.db');
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+    const dataDir = path.dirname(dbPath);
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true, mode: 0o700 });
     const db = new DatabaseSync(dbPath);
+    // Local SQLite files hold settings (including provider keys) and memories;
+    // keep them owner-only on multi-user machines (best effort).
+    try {
+      fs.chmodSync(dbPath, 0o600);
+    } catch {
+      // ignore filesystems without chmod support
+    }
     initSchema(db);
+    for (const suffix of ['-wal', '-shm']) {
+      try {
+        if (fs.existsSync(`${dbPath}${suffix}`)) fs.chmodSync(`${dbPath}${suffix}`, 0o600);
+      } catch {
+        // ignore
+      }
+    }
     globalForDb.__auraDb = db;
   }
   return globalForDb.__auraDb;
