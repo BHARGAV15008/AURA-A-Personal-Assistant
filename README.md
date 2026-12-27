@@ -202,7 +202,7 @@ Powered by [`src/lib/agent-catalog.ts`](src/lib/agent-catalog.ts) and [`src/lib/
 | **Text → Speech** | `POST /api/tts` → local `espeak-ng`/`espeak` WAV (offline, first in `auto` mode) or Groq Orpheus MP3 when `GROQ_TTS_MODEL` is configured and allowed. On 503/unavailable, the client explicitly falls back to browser `speechSynthesis`. |
 | **Internet Neural Voices** | Optional 17-voice curated studio (`GET /api/voice/catalog`): 11 Edge Neural voices (`edge-tts`, network, optional Python package), 3 ElevenLabs + 3 OpenAI premade voices (API keys). Selected in **Voice & Vault → Internet Neural Voices**; unconfigured providers return an explicit 503 reason and the client falls back to browser speech. |
 | **Voice demo cloning** | **Voice & Vault → Copy / Clone Your Voice Demo** or `POST /api/voice/clone` (multipart `name`, `register: auto\|female\|male`, `language: en\|hi`, `audio` ≤ 15 MB). Server estimates F0 with normalized autocorrelation (WAV parsed directly; other formats via `ffmpeg` with raw 16-bit fallback), stores the demo under `data/voice_clones/` with mode `0600`, and saves a profile in SQLite `voice_clones`. Engine is `acoustic-neural-twin` (pitch-tagged curated Edge base voice) or `elevenlabs-instant` when `ELEVENLABS_API_KEY` is set. Activate with `clone:<id>` (saved as `internetVoiceId`); `/api/tts` resolves it. `GET /api/voice/clone` lists clones, `GET ?demo=<id>` streams the demo, `DELETE ?id=` removes both. |
-| **Speech → Text** | Browser MediaRecorder / Web Speech API input; `POST /api/voice/stt` transcribes with Groq Whisper (`whisper-large-v3-turbo`, fallback `whisper-large-v3`) when `GROQ_API_KEY` is set. No fake transcripts. |
+| **Speech → Text** | Browser Web Speech API with automatic `MediaRecorder` + Web Audio RMS silence-detection fallback to `POST /api/voice/stt` (Groq Whisper `whisper-large-v3-turbo`, fallback `whisper-large-v3`) when `GROQ_API_KEY` is set and Web Speech is unavailable or returns a `network` error (e.g., Firefox / FireDragon). No fake transcripts. |
 | **Streaming ASR** | `/api/voice/asr/ws` is currently a `501` placeholder. No offline Whisper/Piper model is bundled. |
 
 > **Honesty:** the local `acoustic-neural-twin` is a pitch/register-matched curated neural voice, **not** a trained neural voice model. A true instant-clone embedding is only created when `ELEVENLABS_API_KEY` is configured. Demo audio never leaves the machine unless ElevenLabs instant clone is configured.
@@ -215,14 +215,14 @@ Voice and face verification guard side-effecting execution:
 2. **Enroll face** — MediaPipe 468/478-point landmarks are reduced to a 40-D descriptor stored server-side; a validated reference thumbnail is stored for display only.
 3. **Verify to unlock:**
    - **Voice:** single-use 3-word spoken challenge (60 s TTL). Server scores the recording; when `GROQ_API_KEY` is set, the spoken phrase is transcribed and must match the challenge. Bands: **PASS ≥ 0.72**, **REVIEW ≥ 0.60**; flat/synthetic tones are penalized.
-   - **Face:** single-use liveness action (blink / smile / open-mouth). Requires **6–60 frames spanning ≥ 400 ms**, geometry consistency, requested action detection, and descriptor cosine similarity **≥ 0.68**. Single-frame submissions are rejected.
+   - **Face:** single-use liveness action (blink / smile / open-mouth). Client preloads the face landmarker before starting the `3.2 s` (`50 ms`-sampled) capture window; requires **6–60 frames spanning ≥ 400 ms**, geometry consistency, requested action detection, and descriptor cosine similarity **≥ 0.68**. Single-frame submissions are rejected.
 4. **Sessions** are issued only by `POST /api/auth-gate` (`verify-face`) or `POST /api/voice-profiles/verify`, stored in SQLite with a **15-minute TTL**, and sent as `x-auth-session`. Client-asserted factor headers (`x-auth-voice`, `x-auth-face`) and retired `create-session`/`unlock` endpoints are ignored/rejected (`403`).
 
 **Protected surfaces** (middleware returns `403` without a valid session): `POST /api/tools/run`, `POST /api/model-lab/runs`, non-GET `/api/gesture`, `POST /api/workflows/run`, `POST /api/agents/swarm`, `POST /api/mcp`, `POST /api/tools/sdk`, and non-GET `/api/security/*`. Chat/instant remain open, but Tier 1+ tools and side-effect instant commands require a verified session.
 
 ### Gesture & OS Control
 
-- **Hand tracking:** local MediaPipe hand landmarker (vendored WASM + model in `public/`), no CDN calls.
+- **Hand tracking:** local MediaPipe hand landmarker (vendored WASM + model in `public/`, no CDN calls) using the CPU XNNPACK delegate (with GPU fallback) and `320×240` offscreen canvas downscaling for responsive frame capture.
 - **Gesture engine:** 39 configurable gestures (single-hand and two-hand), confidence thresholds, animated symbols, remappable allow-listed commands.
 - **Clap detection:** `src/lib/clap-detector.ts` — adaptive noise-floor RMS detector, double-clap window 170–560 ms, single-clap debounce 610 ms; double-clap toggles the process panel / graph process nodes.
 - **Pointer control:** capability-probed backends — persistent **Sway IPC** Unix-socket client (framed i3-ipc protocol) → `swaymsg` → `xdotool` — with request timeouts, safe press/release semantics, and cursor smoothing/coalescing.
@@ -355,7 +355,7 @@ Full layer-by-layer details, versions and trade-offs: **[`TECH_STACK.md`](TECH_S
 - **Node.js >= 22.5.0** — required for built-in `node:sqlite` (verified on Node 26.15.1; CI uses Node 22)
 - **npm** — install with `--legacy-peer-deps` (peer dependency resolution requirement)
 - **Python 3** — stdlib only, for the 161 local Cyber/AI-ML arsenal tools (`scripts/arsenal/bridge.py`). Installed in the Docker image; Electron needs host Python 3. Core chat tools still work without it, and arsenal tool calls return an explicit error if Python is missing.
-- A **Chromium-based browser** for camera, microphone, MediaPipe, and Web Speech features
+- A **Chromium- or Firefox-based browser** for camera, microphone, and MediaPipe features (Push to Talk automatically falls back to server Whisper STT when browser Web Speech API is unavailable or blocked)
 
 Optional Linux binaries — features degrade gracefully and report available capabilities when missing:
 

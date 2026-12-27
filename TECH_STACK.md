@@ -161,7 +161,7 @@ Additional GLM variants: `GLM_FAST_MODEL` (`glm-4.6-air`), `GLM_VISION_MODEL` (`
 | Voice demo cloning | `src/lib/voice-clone.ts`, `GET/POST/DELETE /api/voice/clone` | Upload a voice demo (multipart, ≤ 15 MB, WAV parsed directly or decoded with `ffmpeg`); normalized-autocorrelation F0 estimate selects register, language and a curated neural base voice with a pitch tag (`acoustic-neural-twin`), or creates an ElevenLabs instant clone when `ELEVENLABS_API_KEY` is set (`elevenlabs-instant`). Demo audio is stored server-side (`0600`), listed/deletable, and activated via `voiceId=clone:<id>` in `/api/tts` (base Edge/ElevenLabs voice, pitch-matched). The local acoustic twin is an honest pitch/register approximation, **not** a trained neural voice model. |
 | Client playback | `client-tts.ts` (`Audio` / `speechSynthesis`) | Plays returned audio; falls back to browser Web Speech when the server returns 503/unavailable. `stopAllSpeech()` halts playback. |
 | Server STT | Groq Whisper (`whisper-large-v3-turbo`, fallback `whisper-large-v3`) | `POST /api/voice/stt` when `GROQ_API_KEY` is configured; returns 503 otherwise (no fabricated transcript). |
-| Live input | Browser Web Speech API / MediaRecorder, `hooks/useGlmAsr.ts` | Client-side capture; dictation uses browser recognition or server STT. |
+| Live input | Browser Web Speech API / `MediaRecorder` + Web Audio RMS silence detection | `VoiceView.tsx` automatically falls back from browser Web Speech API to `MediaRecorder` → `POST /api/voice/stt` (Groq Whisper) when Web Speech is unavailable or returns a `network` error. |
 | Streaming ASR | `/api/voice/asr/ws` | `501` placeholder — intentionally unimplemented. |
 | Offline speech models | None bundled | No offline Whisper / Piper weights in the repo. |
 
@@ -175,7 +175,7 @@ Additional GLM variants: `GLM_FAST_MODEL` (`glm-4.6-air`), `GLM_VISION_MODEL` (`
 
 - Package: `@mediapipe/tasks-vision` 1.5.0.
 - Vendored assets (no CDN): `public/mediapipe/wasm/vision_wasm_internal.*` and `public/models/hand_landmarker.task`, `public/models/face_landmarker.task`.
-- Loader: `src/lib/mediapipe-client.ts`.
+- Loader: `src/lib/mediapipe-client.ts` (uses CPU XNNPACK delegate by default with GPU fallback; `GestureRuntimeProvider.tsx` downscales video frames to a `320×240` offscreen canvas).
 
 ### Voiceprint (prototype)
 
