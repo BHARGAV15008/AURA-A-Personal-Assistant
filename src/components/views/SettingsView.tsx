@@ -294,7 +294,7 @@ export default function SettingsView({
               <option value="openrouter">OpenRouter (Any Model)</option>
               <option value="groq">Groq (GPT-OSS 120B)</option>
               <option value="nvidia">NVIDIA NIM (Nemotron)</option>
-              <option value="anthropic">Anthropic / Claude (ekoaham gateway)</option>
+              <option value="anthropic">Anthropic / Claude (custom gateway supported)</option>
               <option value="ollama">Ollama (Local Offline Model)</option>
               <option value="custom">Custom OpenAI-Compatible Endpoint</option>
               <option value="local">Local Memory + Tools Only (No Web/AI)</option>

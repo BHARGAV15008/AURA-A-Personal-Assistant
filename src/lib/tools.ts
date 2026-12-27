@@ -322,7 +322,7 @@ export const TOOL_DESCRIPTORS: ToolDescriptor[] = [
     parameters: {
       type: 'object',
       properties: {
-        city: { type: 'string', description: 'City name (defaults to AURA_HOME_CITY or Mumbai).' },
+        city: { type: 'string', description: 'City name (defaults to AURA_HOME_CITY when set).' },
         days: { type: 'number', description: 'Forecast days (1-5, default 3).' },
       },
     },
@@ -1195,7 +1195,22 @@ function weatherCodeLabel(code: number | undefined | null): string {
 }
 
 function defaultCity(): string {
-  return (process.env.AURA_HOME_CITY || process.env.HOME_CITY || 'Mumbai').trim();
+  // No hardcoded home city: set AURA_HOME_CITY (or pass a city) to use weather defaults.
+  return (process.env.AURA_HOME_CITY || process.env.HOME_CITY || '').trim();
+}
+
+function displayLocale(): string {
+  return (process.env.AURA_LOCALE || 'en-IN').trim() || 'en-IN';
+}
+
+function defaultTimezone(): string {
+  const configured = (process.env.AURA_TIMEZONE || '').trim();
+  if (configured) return configured;
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
 }
 
 async function fetchWeather(city: string, days: number): Promise<ToolResult> {
@@ -2576,12 +2591,12 @@ export async function executeTool(
     switch (toolName) {
       case 'get_time': {
         const now = new Date();
-        const tz = typeof args.timezone === 'string' && args.timezone ? args.timezone : 'Asia/Kolkata';
+        const tz = typeof args.timezone === 'string' && args.timezone ? args.timezone : defaultTimezone();
         result = {
           ok: true,
           data: {
             iso: now.toISOString(),
-            formatted: now.toLocaleString('en-IN', { timeZone: tz, dateStyle: 'full', timeStyle: 'medium' }),
+            formatted: now.toLocaleString(displayLocale(), { timeZone: tz, dateStyle: 'full', timeStyle: 'medium' }),
             timezone: tz,
           },
         };
@@ -3088,6 +3103,13 @@ export async function executeTool(
 
       case 'weather': {
         const city = String(args.city ?? '').trim() || defaultCity();
+        if (!city) {
+          result = {
+            ok: false,
+            error: 'No city provided. Pass a city or set AURA_HOME_CITY in .env.local.',
+          };
+          break;
+        }
         const days = Math.max(1, Math.min(5, Number(args.days) || 3));
         result = await fetchWeather(city, days);
         break;
@@ -3277,7 +3299,9 @@ export async function executeTool(
 
       case 'morning_brief': {
         const city = String(args.city ?? '').trim() || defaultCity();
-        const weatherRes = await fetchWeather(city, 1);
+        const weatherRes: ToolResult = city
+          ? await fetchWeather(city, 1)
+          : { ok: false, error: 'No city set. Pass a city or set AURA_HOME_CITY in .env.local.' };
         const db = getDb();
         const taskData = listLiveTasks();
         const activeTasks = taskData.tasks.filter((t) => t.enabled);
@@ -3288,10 +3312,11 @@ export async function executeTool(
           .prepare('SELECT COUNT(*) as c FROM kb_documents WHERE user_id = ?')
           .get(userId) as { c: number };
         const now = new Date();
-        const timeText = now.toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
+        const timeZone = defaultTimezone();
+        const timeText = now.toLocaleString(displayLocale(), { dateStyle: 'full', timeStyle: 'short', timeZone });
 
-        const lines: string[] = [`# Daily Brief`, ``, `**${timeText}** (Asia/Kolkata)`, ``];
-        lines.push(`## Weather — ${city}`);
+        const lines: string[] = [`# Daily Brief`, ``, `**${timeText}** (${timeZone})`, ``];
+        lines.push(`## Weather — ${city || 'not configured'}`);
         if (weatherRes.ok) {
           const w = weatherRes.data as {
             location: { name: string; region?: string; country?: string };

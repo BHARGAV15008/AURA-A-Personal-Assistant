@@ -38,11 +38,18 @@ export const options = {
   },
 };
 
-// Test users (pre-created)
+// Test users (pre-created). Credentials come from the environment; never bake
+// passwords into the script. Configure with:
+//   LOAD_TEST_PASSWORD=... k6 run scripts/load-test.js
+const LOAD_TEST_PASSWORD = __ENV.LOAD_TEST_PASSWORD;
+if (!LOAD_TEST_PASSWORD) {
+  throw new Error('Set LOAD_TEST_PASSWORD to the password for the pre-created load-test users.');
+}
+const EMAIL_PREFIX = __ENV.LOAD_TEST_EMAIL_PREFIX || 'loadtest';
 const USERS = new SharedArray('users', function () {
   return Array.from({ length: 100 }, (_, i) => ({
-    email: `loadtest${i}@aura.local`,
-    password: 'loadtest123',
+    email: `${EMAIL_PREFIX}${i}@aura.local`,
+    password: LOAD_TEST_PASSWORD,
     token: '',
   }));
 });

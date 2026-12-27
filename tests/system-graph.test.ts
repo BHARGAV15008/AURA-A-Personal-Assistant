@@ -18,10 +18,10 @@ import {
 
 describe('system graph app registry', () => {
   it('recognises specific apps before generic interpreters', () => {
-    expect(detectAppKey('firedragon', '/usr/lib/firedragon/firedragon -contentproc', '/home/technog')).toBe('firedragon');
-    expect(detectAppKey('python', '/usr/bin/blueman-applet', '/home/technog')).toBe('blueman');
-    expect(detectAppKey('python3', '/opt/antigravity/bin/python server.py', '/home/technog')).toBe('antigravity');
-    expect(detectAppKey('node', 'next-server (v16.0.0)', '/run/media/technog/Practices/Assistant')).toBe('aura');
+    expect(detectAppKey('firedragon', '/usr/lib/firedragon/firedragon -contentproc', '/home/alice')).toBe('firedragon');
+    expect(detectAppKey('python', '/usr/bin/blueman-applet', '/home/alice')).toBe('blueman');
+    expect(detectAppKey('python3', '/opt/antigravity/bin/python server.py', '/home/alice')).toBe('antigravity');
+    expect(detectAppKey('node', 'next-server (v16.0.0)', '/workspace/Assistant')).toBe('aura');
     expect(detectAppKey('node', '/opt/app/server.js', '/tmp/elsewhere')).toBe('node');
   });
 
@@ -30,7 +30,7 @@ describe('system graph app registry', () => {
     expect(spec.key).toBe('dyn:My Daemon!');
     expect(spec.label).toBe('My');
     expect(spec.color).toMatch(/^#[0-9a-f]{6}$/i);
-    const unknown = detectAppKey('some-tool', '/usr/bin/some-tool --flag', '/home/technog');
+    const unknown = detectAppKey('some-tool', '/usr/bin/some-tool --flag', '/home/alice');
     expect(unknown).toBe('dyn:some-tool');
   });
 

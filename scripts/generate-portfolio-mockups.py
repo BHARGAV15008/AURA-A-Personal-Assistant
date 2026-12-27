@@ -6,7 +6,7 @@ hand-built SVG mockups rendered to PNG with rsvg-convert. They are clearly
 labelled "ILLUSTRATIVE MOCKUP" and are meant to be replaced with real
 screenshots (see portfolio/screenshots/README.md).
 
-Usage: python3 scripts/generate-portfolio-mockups.py
+Usage: PORTFOLIO_NAME="Your Name" python3 scripts/generate-portfolio-mockups.py
 Output: portfolio/screenshots/NN-*.png (+ SVG sources in portfolio/screenshots/src/)
 """
 from __future__ import annotations
@@ -26,7 +26,8 @@ W, H = 1600, 1000
 SB = 236  # sidebar width
 
 FONT = "Noto Sans, DejaVu Sans, Liberation Sans, sans-serif"
-PERSON_NAME = "Bhargav Jani"
+# Set PORTFOLIO_NAME in the environment when regenerating (no personal data baked in).
+PERSON_NAME = os.environ.get("PORTFOLIO_NAME", "Your Name")
 MONO = "Noto Sans Mono, DejaVu Sans Mono, monospace"
 
 C = {
