@@ -18,7 +18,7 @@ Built as a single-user workspace for your own machine: conversations, memories, 
 [![Tests](https://img.shields.io/badge/tests-140%20passing%20%2F%2028%20files-34d399)](#testing--quality)
 [![Benchmark](https://img.shields.io/badge/benchmark-40%2F40%20scenarios-38bdf8)](#testing--quality)
 [![Local-first](https://img.shields.io/badge/default%20bind-localhost-34d399)](#security--privacy-model)
-[![Personal project](https://img.shields.io/badge/license-personal%20project-64748b)](#license--contact)
+[![License: MIT](https://img.shields.io/badge/license-MIT-34d399)](LICENSE)
 
 <img src="assets/aura-banner.png" alt="AURA — Autonomous Universal Reasoning Assistant" width="100%" />
 
@@ -325,7 +325,7 @@ flowchart TB
 
 **Actual implementation layers:** single Next.js app (App Router + 68 route handlers + TypeScript libraries), SQLite via `node:sqlite`, local files for workspace + voice-clone demos, optional Python 3 stdlib for arsenal tools, optional Electron wrapper and Docker image. The production blueprint's Python/LangGraph services, PostgreSQL + pgvector, Redis, Qdrant and Kubernetes topology are **not** implemented.
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full runtime layers and flow, and [`API.md`](API.md) for the endpoint reference.
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full runtime layers, request flow, and endpoint overview.
 
 ---
 
@@ -517,7 +517,7 @@ npm run electron:make         # build + Forge installers
 - **Secrets stay out of the client:** provider keys live in `.env.local` (gitignored, kept owner-only `0600` on local setups; sample template ships blank placeholders), are never committed, and are stripped from Electron packaging. The settings API and DPDP/privacy export mask them, and action receipts are redacted on write and read. Local `.claude/` and `.opencode/` settings, databases, voice demos and build output are gitignored.
 - **No telemetry required:** optional OpenTelemetry/Sentry packages are inert without configuration.
 
-Read [`SECURITY.md`](SECURITY.md) for the full policy.
+No credentials, secrets, or unencrypted tokens are stored in memory or logs.
 
 ---
 
@@ -618,7 +618,7 @@ Helper scripts in `scripts/`:
 ├── apps/, services/             # Ultron-derived helper scaffolds (HomeBox bridge, mobile UI, Python service stubs — not required for the main app)
 ├── deploy/                      # production deployment reference configs (Nginx LB, Redis, staging, rollback)
 ├── data/                        # local SQLite database + voice-clone demos + workspace (gitignored)
-├── docs (root markdown)         # API.md, ARCHITECTURE.md, TECH_STACK.md, SECURITY.md, ROADMAP.md, CONTRIBUTING.md
+├── docs (root)                  # README.md, ARCHITECTURE.md, TECH_STACK.md, LICENSE
 ├── Dockerfile, docker-compose.yml, .dockerignore
 ├── forge.config.ts, next.config.ts, vitest.config.ts, vite.config.ts, eslint.config.mjs
 └── package.json
@@ -632,12 +632,7 @@ Helper scripts in `scripts/`:
 |---|---|
 | [`TECH_STACK.md`](TECH_STACK.md) | Full technology breakdown: frameworks, versions, libraries, data, AI/voice/vision stack, tooling, decisions |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Implemented runtime layers, request flow, auth gate flow, voice pipeline, Model Lab, deployment |
-| [`API.md`](API.md) | Endpoint reference, auth gate rules, Model Lab API, security, voice, clone and health contracts |
-| [`SECURITY.md`](SECURITY.md) | Identity, sessions, redaction, tiers, ROE, privacy model |
-| [`OPENULTRON_FEATURE_MAP.md`](OPENULTRON_FEATURE_MAP.md) | Feature parity map and verification snapshot |
-| [`ROADMAP.md`](ROADMAP.md) | Delivered milestones and optional remaining work |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Conventions, testing pyramid, where things live |
-| [`COST_MODEL.md`](COST_MODEL.md) | Cost model notes and scripts |
+| [`LICENSE`](LICENSE) | MIT License |
 | [`portfolio/README.md`](portfolio/README.md) | Career kit: resume, case study, security track, startup kit, freelance kit, demo scripts, `index.html` |
 | [`portfolio/screenshots/README.md`](portfolio/screenshots/README.md) | Screenshot capture checklist and mockup regeneration |
 
@@ -664,7 +659,7 @@ Helper scripts in `scripts/`:
 
 ## Roadmap
 
-Delivered milestones and optional next steps are tracked in [`ROADMAP.md`](ROADMAP.md). Highlights of optional future work:
+Highlights of optional future work:
 
 - Bundle an offline ASR/TTS model or implement the streaming ASR WebSocket
 - Upgrade the local acoustic-twin voice clone to a true self-hosted zero-shot model; add stronger voiceprint anti-spoofing
@@ -679,7 +674,7 @@ Delivered milestones and optional next steps are tracked in [`ROADMAP.md`](ROADM
 
 ## License & Contact
 
-No license file is currently included in this repository. This is a personal project — contact the author before reusing or redistributing the code.
+Licensed under the [MIT License](LICENSE).
 
 **Bhargav Jani**
 - Email: cyberspaceguardians@gmail.com
@@ -691,6 +686,6 @@ No license file is currently included in this repository. This is a personal pro
 
 **Built for local-first personal AI.**
 
-[Tech Stack](TECH_STACK.md) · [Architecture](ARCHITECTURE.md) · [API](API.md) · [Security](SECURITY.md) · [Case Study](portfolio/case-study.md)
+[Tech Stack](TECH_STACK.md) · [Architecture](ARCHITECTURE.md) · [License](LICENSE) · [Case Study](portfolio/case-study.md)
 
 </div>
