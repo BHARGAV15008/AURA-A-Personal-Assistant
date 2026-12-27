@@ -94,6 +94,19 @@ CONVERSATION_HISTORY.md
 0[1-4]_AURA_*.docx
 0[1-7]_*.png
 
+# Internal/working root markdown docs (keep README.md, TECH_STACK.md, ARCHITECTURE.md on GitHub)
+AGENTS.md
+API.md
+CONTRIBUTING.md
+COST_MODEL.md
+OPENULTRON_FEATURE_MAP.md
+PHASE1_SPRINT_PLAN.md
+PHASE2_PLAN.md
+ROADMAP.md
+SECURITY.md
+SECURITY_OPS.md
+personal-assistant-product-plan.md
+
 # ---------------------------------------------------------------------------
 # Local runtime caches beyond the defaults above
 # ---------------------------------------------------------------------------
