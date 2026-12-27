@@ -208,7 +208,7 @@ Personal, local-first prompt/model evaluation workspace (`src/lib/model-lab.ts`,
 
 - `npm run typecheck` — clean
 - `npm run lint` — 0 errors (ESLint 10 flat config, `eslint-config-next`)
-- `npm run test` — 28 test files / 135 tests passing (incl. `tests/model-lab.test.ts`, `tests/swarm-arsenal.test.ts`, `tests/voice-catalog.test.ts`, `tests/conversation-sync.test.ts` covering behavior switching, voice demo cloning and health/telemetry, plus coverage for Sway IPC/pointer backends, custom tools, workflows, filesystem safety, LLM failover, clap detector and gesture config)
+- `npm run test` — 28 test files / 138 tests passing (incl. `tests/model-lab.test.ts`, `tests/swarm-arsenal.test.ts`, `tests/voice-catalog.test.ts`, `tests/conversation-sync.test.ts` covering behavior switching, voice demo cloning and health/telemetry, plus coverage for Sway IPC/pointer backends, custom tools, workflows, filesystem safety, LLM failover, clap detector and gesture config)
 - `npm run build` — clean (`output: 'standalone'`; `.next/standalone` runs from an external cwd with `AURA_DB_PATH`) 
 - Tool registry count: **252** descriptors — 91 core chat tools (88 prior incl. 30 professional domain tools from `src/lib/pro-tools.ts` + 3 Model Lab eval tools) + 161 local read-only Cyber/AI-ML arsenal tools; only the 91 core tools are sent to the chat model
 - Model Lab endpoints: `GET /api/model-lab`, `GET/POST/PATCH/DELETE /api/model-lab/suites`, `GET/POST /api/model-lab/runs` (POST gated by biometric middleware; GET includes detail/compare/markdown/JSON export); new sidebar view **Model Lab**

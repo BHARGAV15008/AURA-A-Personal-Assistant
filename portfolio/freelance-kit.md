@@ -40,7 +40,7 @@ Pick one:
 > • **Full-stack delivery** — Next.js 16, React 19, TypeScript, SQLite, Docker; streaming UI, clean APIs, tests
 > • **Security-minded architecture** — server-enforced sessions, tiered permissions, secret redaction, audit logs
 >
-> Recent proof: built **AURA**, a local-first AI assistant with a streaming tool-calling agent (91 core tools + a 161-tool Cyber/AI-ML arsenal), a built-in LLM eval lab, voice + gesture control, real OS automation, biometric session gating, and 135 passing tests. Case study and demo: [Portfolio URL].
+> Recent proof: built **AURA**, a local-first AI assistant with a streaming tool-calling agent (91 core tools + a 161-tool Cyber/AI-ML arsenal), a built-in LLM eval lab, voice + gesture control, real OS automation, biometric session gating, and 138 passing tests. Case study and demo: [Portfolio URL].
 >
 > I work in clear, fixed-scope milestones — you always know what you're getting and when. Happy to start with a small paid discovery or pilot.
 >
@@ -136,7 +136,7 @@ Title: `I will build a Next.js AI chatbot or feature with TypeScript and SQLite`
 > 2. `[Build: Y days — deliverable A, B]`
 > 3. `[Test & handover: Z days — eval suite, docs, deployment]`
 >
-> **Relevant proof:** AURA (`[Portfolio URL]`, `[Demo Video URL]`) — a local-first assistant with a streaming tool-calling agent, 252 permissioned tool descriptors (91 core + 161 Cyber/AI-ML arsenal), a budget-capped LLM evaluation lab, a server-enforced biometric gate, and 135 automated tests.
+> **Relevant proof:** AURA (`[Portfolio URL]`, `[Demo Video URL]`) — a local-first assistant with a streaming tool-calling agent, 252 permissioned tool descriptors (91 core + 161 Cyber/AI-ML arsenal), a budget-capped LLM evaluation lab, a server-enforced biometric gate, and 138 automated tests.
 >
 > **Milestones (fixed scope):**
 > - M1 — `[e.g., action design + test suite]` — `$[X]`
@@ -234,7 +234,7 @@ Confidentiality & data handling: [per their NDA; never store their keys]
 ## 11. Portfolio item blurb for marketplaces
 
 **Short:**
-> Built AURA — a local-first AI assistant with a streaming tool-calling agent (252 permissioned tool descriptors: 91 core + 161 Cyber/AI-ML arsenal), a built-in LLM evaluation lab (multi-provider, budget-capped, regression compare), server-issued voice + face session gate, OS/gesture control, and 135 automated tests. Stack: Next.js 16, React 19, TypeScript, SQLite, Electron, Docker.
+> Built AURA — a local-first AI assistant with a streaming tool-calling agent (252 permissioned tool descriptors: 91 core + 161 Cyber/AI-ML arsenal), a built-in LLM evaluation lab (multi-provider, budget-capped, regression compare), server-issued voice + face session gate, OS/gesture control, and 138 automated tests. Stack: Next.js 16, React 19, TypeScript, SQLite, Electron, Docker.
 
 **Long:**
 Use `case-study.md`, trimming "Security career track" context and keeping: problem → what I built → hard problems → results → limitations (limitations build trust here).

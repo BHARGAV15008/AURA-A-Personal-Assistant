@@ -38,7 +38,7 @@ Living status for the single-user, local-first personal build. The original mult
 ### Packaging & docs
 - Next `standalone` output + esbuild Electron bundle + `prepare-desktop` asset staging + Forge config
 - Multi-stage Dockerfile + docker-compose volume
-- Working ESLint 10 flat config (`eslint-config-next`), typecheck, 28 test files / 135 tests, 40-scenario benchmark
+- Working ESLint 10 flat config (`eslint-config-next`), typecheck, 28 test files / 138 tests, 40-scenario benchmark
 - Dead code removed (`auth-middleware.ts`, `sandbox.ts`); clap-detector extracted into `src/lib/clap-detector.ts`; workflow template array indexing fixed
 - **Health & observability**: `/api/health/live`, `/api/health/ready` (SQLite + WAL + prompt-cache probe), `/api/telemetry` with P50/P95/P99 latency percentiles, and an in-memory 5-minute prompt-prefix cache with stats (`/api/stats/prompt-cache`)
 - Synced `API.md`, `OPENULTRON_FEATURE_MAP.md`, `.env.example`; refreshed README, architecture, stack, security, roadmap, contributing docs

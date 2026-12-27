@@ -15,7 +15,7 @@ Built as a single-user workspace for your own machine: conversations, memories, 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-strict-3178c6)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.5-339933)](https://nodejs.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57)](https://nodejs.org/api/sqlite.html)
-[![Tests](https://img.shields.io/badge/tests-135%20passing%20%2F%2028%20files-34d399)](#testing--quality)
+[![Tests](https://img.shields.io/badge/tests-138%20passing%20%2F%2028%20files-34d399)](#testing--quality)
 [![Benchmark](https://img.shields.io/badge/benchmark-40%2F40%20scenarios-38bdf8)](#testing--quality)
 [![Local-first](https://img.shields.io/badge/default%20bind-localhost-34d399)](#security--privacy-model)
 [![Personal project](https://img.shields.io/badge/license-personal%20project-64748b)](#license--contact)
@@ -77,12 +77,12 @@ It is a **personal, single-user build** — not a multi-tenant SaaS. Legacy auth
 | **Voice Studio** | Real TTS (`espeak-ng`/`espeak`, optional Groq Orpheus, 17 curated Internet Neural Voices), real Groq Whisper STT, and voice demo cloning (acoustic twin or ElevenLabs instant clone) |
 | **Biometric gate** | Server-side voiceprint enrollment + spoken challenge, MediaPipe face descriptors + multi-frame liveness, server-issued 15-minute `x-auth-session` sessions |
 | **Desktop control** | Gesture Control with 39 MediaPipe gestures, Sway IPC / `swaymsg` / `xdotool` pointer backends, `wtype`, screenshots, clipboard, media/brightness, app launching |
-| **3D visualisation** | **3D Big Bang System Universe** around the host singularity, with de-overlapped layout, collapse-culled labels, curved plasma links, peak-zoom telemetry cards, Simulate Stop cascade, fullscreen, plus an interactive 5-layer architecture diagram and 5 selectable flows |
+| **3D visualisation** | **3D Big Bang System Universe** around a hollow faceted hex-portal core, with concentric tilted orbit lanes for category markers, software portals, process satellites and activity comets, lane guides, de-overlapped layout, collision-culled labels, curved plasma links, peak-zoom telemetry cards, Simulate Stop cascade, fullscreen, plus an interactive 5-layer architecture diagram and 5 selectable flows |
 | **Model Lab** | SQLite eval suites/runs, multi-provider targets, deterministic assertions, latency/token/cost metrics, worst-case USD budget cap, timeouts, regression compare, Markdown/JSON export |
 | **Memory & RAG** | Saved memory, global memory, heading-aware knowledge chunks with BM25-lite retrieval and citations, retrieval fencing, optional web enrichment, memory graph |
 | **Security workbench** | Rules-of-Engagement scopes, fail-closed `ROE_REFUSAL`, REAL vs SIMULATED connectors, offline crypto lab, hash-chained audit trail, action receipts |
 | **Delivery** | Next.js standalone output, multi-stage Docker image, Electron 28 + electron-forge 8 desktop packaging config, GitHub Actions CI |
-| **Quality** | **28 Vitest files / 135 passing tests**, **40/40 benchmark scenarios**, TypeScript strict clean, ESLint 0 errors (161 advisory warnings), production build + Electron bundle verified |
+| **Quality** | **28 Vitest files / 138 passing tests**, **40/40 benchmark scenarios**, TypeScript strict clean, ESLint 0 errors (161 advisory warnings), production build + Electron bundle verified |
 
 ---
 
@@ -135,7 +135,7 @@ It is a **personal, single-user build** — not a multi-tenant SaaS. Legacy auth
   </tr>
 </table>
 
-The 3D universe shown live in the app is rendered by [`src/components/SystemGraph3D.tsx`](src/components/SystemGraph3D.tsx) and [`src/components/system-graph/universe3d.ts`](src/components/system-graph/universe3d.ts): a glass event-horizon host core, tilted accretion orbits, inner category halos, software icon planets on an outer Fibonacci shell, running-process satellites, outer activity comets, curved impact-coloured filaments, and collision-culled pill labels. It is drawn with a custom 2D-canvas 3D engine (no Three.js).
+The 3D universe shown live in the app is rendered by [`src/components/SystemGraph3D.tsx`](src/components/SystemGraph3D.tsx) and [`src/components/system-graph/universe3d.ts`](src/components/system-graph/universe3d.ts): a hollow faceted hexagonal stargate host core with counter-rotating gate arcs and a pulsar beam, concentric tilted orbit lanes for category markers, hex-framed software icon portals, process satellites and outer activity comets, orbit-lane guides with travelling sweeps, curved impact-coloured filaments, and collision-culled chamfered labels. It is drawn with a custom 2D-canvas 3D engine (no Three.js).
 
 Open [`portfolio/index.html`](portfolio/index.html) in a browser for the single-file portfolio page.
 
@@ -293,15 +293,15 @@ Voice and face verification guard side-effecting execution:
 ### 3D Big Bang System Universe
 
 - **Engine:** Dhiyami-style `universe3d` math adapted to AURA's real `/api/system/graph` payload (`src/components/system-graph/universe3d.ts`) — custom 2D-canvas perspective projection, no Three.js dependency.
-- **Host core:** glass event-horizon sphere (white-hot pinpoint → cyan → indigo → deep-space falloff), thin rim + crescent highlight, three tilted accretion orbits with travelling beads, gravity-wave pulses, restrained starburst rays and lens flare, host pill and live `apps · running · tasks` sub-line. Drawn in the foreground so it stays crisp above links and nodes.
-- **Four live layers around the core:**
-  - **Layer 4 — category halos** (`group`): dashed orbit ring + glass hexagon + accent nucleus on an inner Fibonacci shell.
-  - **Layer 2 — software icon worlds** (`software`): glass planets with real resolved icons in circular portholes, thin accent rims, impact dot and compact `×N` instance pill on an outer Fibonacci shell (radius 300, y × 0.72).
-  - **Layer 1 — process satellites** (`process`, state `R` only): luminous orbs with CPU% gauge arcs orbiting their parent software.
-  - **Layer 3 — activity comets** (`activity`): crystal diamonds with short ion tails on the outermost shell (radius 425).
-- **Readability pass:** 10-iteration screen-space de-overlap relaxes projected nodes apart and keeps a clean breathing halo around the core; labels are pill-styled and collision-culled (selected / hovered / search matches always win); software labels appear only at meaningful zoom or high CPU/instances; peak-zoom cards are capped at 8. Links are curved, impact-coloured (`critical` / `warn` / `safe`) filaments with travelling plasma packets, softened when not selected.
+- **Host core:** an angular, **hollow faceted hexagonal stargate** (not a solid sphere) — six translucent crystal facets around a dark inner window, a white-hot spindle nucleus, a pair of counter-rotating segmented gate arcs, an octagonal reticle with vertex jewels, a vertical/horizontal pulsar beam, two tilted accretion ellipses with travelling beads, gravity-wave pulses, and a rotating diamond reticle on hover/select. Its chamfered two-line plate shows the host name over live `apps · running · tasks`. Drawn in the foreground so it stays crisp above links and nodes.
+- **Concentric orbit lanes around the core** (nested ellipses at the default camera that read as tilted 3D rings when the camera is orbited; inner → outer):
+  - **Layer 4 — category markers** (`group`): dashed octagonal halo + cardinal ticks + faceted glass hexagon + diamond nucleus on the inner lane (radius 138).
+  - **Layer 2 — software icon portals** (`software`): real resolved app icons clipped into faceted pointy-top hexagons with accent rims, vertex studs, a diamond impact marker and a chamfered `×N` instance tag, distributed round-robin across four orbit lanes (radii 190 / 216 / 242 / 268).
+  - **Layer 1 — process satellites** (`process`, state `R` only): faceted diamond sparks with a 10-segment CPU% turbine meter orbiting their parent app; orphan processes land on a dashed orbit lane (radius 166).
+  - **Layer 3 — activity comets** (`activity`): crystal diamonds with a halo diamond, inner glint and double ion tails on the two outer lanes (radii 294 / 310).
+- **Readability pass:** 10-iteration screen-space de-overlap relaxes projected nodes apart and keeps a clean breathing halo around the core; labels are chamfered plates drawn after nodes with collision culling (selected / hovered / search matches always win); software labels appear only at meaningful zoom or high CPU/instances; peak-zoom cards are capped at 8. Links are curved, impact-coloured (`critical` / `warn` / `safe`) filaments with travelling plasma packets, softened when not selected.
 - **Navigation:** drag for unrestricted 360° rotation; right-drag / Shift-drag, Move tool, or arrow keys to pan; wheel/pinch zoom clamped to 0.35x–4.0x; camera presets Universe / Top / Side / Front / Iso with smooth lerp; drift toggle; fullscreen overlay (`inset-0`, body scroll lock).
-- **Deep-space visuals:** 360-star parallax twinkle field, subtle nebula corona, 3D latitude/longitude orbital wireframe cages, spawn supernova rings, FX toggle.
+- **Deep-space visuals:** 360-star parallax twinkle field, subtle nebula corona, oriented 3D orbit-lane guides with travelling energy sweeps and beads, spawn supernova rings, FX toggle (turning FX off keeps the static hex portal, gate arcs, reticle and orbit lanes).
 - **Peak zoom (≥ 1.65x):** inline Needs / Pros / Cons telemetry cards for selected, hovered, search-matched, critical and warning nodes.
 - **Simulate Stop cascade:** toggle in the Node Inspector to flash critical/warn links, pulse affected non-safe neighbours, and highlight the blast radius; clears on selection change.
 - **Controls:** live scan polling every 6.5 s with pause/resume, manual scan, search (Enter selects first match), labels, FX, layer filter (All / Layers / Apps / Proc / Tasks), layer toggles (Running processes / Activities / Flow links), zoom buttons, reset, fullscreen, blast-radius legend, Node Inspector.
@@ -405,7 +405,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full runtime layers and flow, a
 | **Desktop** | Electron 28.3.3, electron-forge 8.1.2, esbuild bundling, Next.js standalone server spawned on loopback; `scripts/arsenal` shipped as an extra resource |
 | **Docker** | Multi-stage build on `node:22-alpine`, unprivileged user, `/app/data` volume, Python 3 installed for arsenal |
 | **Observability** | `/api/health/live`, `/api/health/ready`, `/api/telemetry` (P50/P95/P99), prompt-cache stats; optional OpenTelemetry/Sentry packages |
-| **Quality** | Vitest 2.1.9 (28 files / 135 tests), ESLint 10 flat config (0 errors / 161 warnings), `next typegen` + `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
+| **Quality** | Vitest 2.1.9 (28 files / 138 tests), ESLint 10 flat config (0 errors / 161 warnings), `next typegen` + `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
 
 Full layer-by-layer details, versions and trade-offs: **[`TECH_STACK.md`](TECH_STACK.md)**.
 
@@ -581,7 +581,7 @@ Verified on the current tree:
 
 | Check | Result |
 |---|---|
-| `npm run test` | **28 files / 135 tests passing** |
+| `npm run test` | **28 files / 138 tests passing** |
 | `npm run typecheck` | Clean (TypeScript strict) |
 | `npm run lint` | **0 errors** (161 advisory warnings — mostly hook dependency/effect advisories and `<img>` usage) |
 | `npm run build` | Clean Next.js production build + standalone output |
@@ -666,7 +666,7 @@ Helper scripts in `scripts/`:
 │   └── icon.*, installer.gif, dmg-background.png
 ├── scripts/                     # benchmarks, Electron build/prepare, helpers
 │   └── arsenal/                 # 161-tool Python 3 stdlib packs + JSON bridge + generator
-├── tests/                       # 28 Vitest files (+ setup.ts) / 135 tests
+├── tests/                       # 28 Vitest files (+ setup.ts) / 138 tests
 ├── portfolio/                   # career kit: case study, resume, startup/freelance kits, index.html, 9 mockups
 ├── benchmark-results/           # benchmark run outputs
 ├── apps/, services/             # Ultron-derived helper scaffolds (HomeBox bridge, mobile UI, Python service stubs — not required for the main app)

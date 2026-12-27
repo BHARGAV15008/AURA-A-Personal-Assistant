@@ -12,7 +12,7 @@ Here's the honest situation and the plan to use it.
 - **Threat modelling and safety design** — tiered tool permissions (T0/T1/T2), Rules of Engagement scope gating that fails closed (`ROE_REFUSAL`), REAL vs SIMULATED labelling so operators aren't misled, audit chain.
 - **Systems and Linux admin** — capability detection across Sway/Wayland/X11, IPC protocol implementation (framed Unix sockets), process inspection, Electron/Docker packaging, cross-desktop fallbacks.
 - **Security tooling literacy** — offline crypto lab (hashing, JWT, URL/IP checks, XOR, encodings), 30 system/network/security/research tools, CVE lookup patterns.
-- **Quality discipline** — 135 automated tests, including auth bypass and ROE refusal tests.
+- **Quality discipline** — 138 automated tests, including auth bypass and ROE refusal tests.
 
 **What AURA does NOT prove (don't let the resume imply otherwise):**
 - Real penetration testing engagements, CVEs, bug bounty payouts, or client assessments.
@@ -36,7 +36,7 @@ Here's the honest situation and the plan to use it.
 - Built fail-closed Rules-of-Engagement gating (`requireScope`) for target-touching tools, with explicit REAL/SIMULATED execution badges, audit chain, and action receipts.
 - Implemented tiered tool permissions (Tier 0/1/2), pre-execution confirmation for side-effecting actions, and redaction of secrets before display, TTS, and storage.
 - Wrote a deterministic allow-listed expression parser for custom tools (no `eval`/`new Function`) and validated shell/HTTP parameterisation against injection.
-- Packaged the app for production with a multi-stage Docker image and Electron standalone server spawn; ran 135 automated tests and a 40-scenario agent benchmark.
+- Packaged the app for production with a multi-stage Docker image and Electron standalone server spawn; ran 138 automated tests and a 40-scenario agent benchmark.
 
 ### Variant B — Penetration Tester / Security Analyst (entry/junior)
 
@@ -60,7 +60,7 @@ Lead with labs, certs, and methodology first; show AURA as the engineering proof
 - Implemented a persistent Unix-socket client for the framed `i3-ipc` protocol with request timeouts and clean reconnection; added `swaymsg` and `xdotool` fallbacks with capability reporting across Wayland/X11.
 - Built capability-probing desktop control (wtype, grim, wl-copy, playerctl, brightnessctl) with graceful degradation when binaries are missing.
 - Delivered multi-stage Docker image (unprivileged user, persistent volume) and Electron desktop packaging on a loopback-only bundled server.
-- Added 28 Vitest files / 135 tests covering IPC framing, pointer backends, filesystem path allow/block rules, auth bypass, and ROE refusals.
+- Added 28 Vitest files / 138 tests covering IPC framing, pointer backends, filesystem path allow/block rules, auth bypass, and ROE refusals.
 
 ### Variant D — Network / System Administrator (with security emphasis)
 

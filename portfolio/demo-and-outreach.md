@@ -7,7 +7,7 @@ Includes demo scripts, recording tips, and copy-paste outreach messages for jobs
 ## 1. Demo scripts
 
 ### 30-second pitch (recruiters, networking, intro)
-> "I built AURA, a personal AI assistant that runs entirely on your machine. It chats with streaming responses and can actually control the computer — open things, move the pointer, run safe workflows — through 252 tools (91 core + 161 Cyber/AI-ML arsenal) with permission tiers and confirmation. Before anything risky runs, it verifies it's me with voice or face liveness and issues a short-lived server-side session. It also has a Model Lab so I can compare models on quality, speed and cost with a hard budget cap. It's a Next.js/TypeScript/SQLite app with 135 passing tests, and it's my main portfolio project. Want to see a 2-minute demo?"
+> "I built AURA, a personal AI assistant that runs entirely on your machine. It chats with streaming responses and can actually control the computer — open things, move the pointer, run safe workflows — through 252 tools (91 core + 161 Cyber/AI-ML arsenal) with permission tiers and confirmation. Before anything risky runs, it verifies it's me with voice or face liveness and issues a short-lived server-side session. It also has a Model Lab so I can compare models on quality, speed and cost with a hard budget cap. It's a Next.js/TypeScript/SQLite app with 138 passing tests, and it's my main portfolio project. Want to see a 2-minute demo?"
 
 ### 2-minute screen recording script (the one you should record)
 
@@ -21,7 +21,7 @@ Includes demo scripts, recording tips, and copy-paste outreach messages for jobs
 | 0:50–1:15 | Voice & Vault | Show evaluation/unlock state; briefly show face liveness or voice challenge if camera available (otherwise screen only) | "Unlock is server-side. Voice uses a spoken 3-word challenge; face requires a random liveness action across multiple frames, then the server issues a 15-minute session stored in SQLite. The browser can't fake an unlocked flag." |
 | 1:15–1:35 | Visualisation | Show 3D graph, maybe fullscreen | "This is the live system graph — only actively running processes become nodes, with activity links and filters. If the camera is on, hand gestures move the real cursor, and a double-clap toggles this process panel." |
 | 1:35–1:55 | Model Lab | Show a completed suite run, compare chart | "Because models change every week, I built Model Lab into it: deterministic eval cases run across providers, measuring pass rate, latency, tokens and estimated cost with a hard budget cap and regression compare." |
-| 1:55–2:00 | Outro card / portfolio URL | — | "Built solo — 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 28 test files, 135 tests, 40 out of 40 benchmark scenarios. Case study and repo at [Portfolio URL]." |
+| 1:55–2:00 | Outro card / portfolio URL | — | "Built solo — 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 28 test files, 138 tests, 40 out of 40 benchmark scenarios. Case study and repo at [Portfolio URL]." |
 
 **Tip:** if the audio is bad, skip voiceover and use on-screen text captions (CapCut/DaVinci/Shotcut). Keep the recording under 2:15. Re-record instead of leaving long loading spinners.
 
@@ -31,7 +31,7 @@ Includes demo scripts, recording tips, and copy-paste outreach messages for jobs
 2. **Demo (0:30–2:00):** chat + tool call + permission tier; graph; one biometric gate moment.
 3. **Architecture (2:00–3:15):** show a diagram (`01_system_architecture.png` or your portfolio page) — route handlers, agent loop, tool tiers, middleware gate, SQLite, provider resolution/failover.
 4. **Model Lab deep-dive (3:15–4:15):** open a suite, show a run and compare; explain worst-case budget check, timeouts, redaction, export.
-5. **Engineering rigour (4:15–4:45):** tests (135), benchmark 40/40, lint/typecheck, Electron/Docker packaging, limitations (deterministic swarm engine, Python 3 needed for arsenal, prototype voiceprint, 501 streaming ASR, installers not generated).
+5. **Engineering rigour (4:15–4:45):** tests (138), benchmark 40/40, lint/typecheck, Electron/Docker packaging, limitations (deterministic swarm engine, Python 3 needed for arsenal, prototype voiceprint, 501 streaming ASR, installers not generated).
 6. **Trade-offs & next (4:45–5:00):** prototype voiceprint, offline Whisper/Piper next, installer signing, component tests.
 
 ---
@@ -51,7 +51,7 @@ Includes demo scripts, recording tips, and copy-paste outreach messages for jobs
 ## 3. Outreach templates
 
 ### A. Recruiter / cold LinkedIn note (≤ 300 chars)
-> Hi `[Name]` — I'm applying for `[role]` at `[company]`. I built AURA, a local-first AI assistant (streaming agent loop, 91 core + 161 arsenal tools, LLM eval lab, biometric session gate, 135 tests). Quick demo: `[Portfolio URL]`. Would you be open to reviewing my application? Thanks!
+> Hi `[Name]` — I'm applying for `[role]` at `[company]`. I built AURA, a local-first AI assistant (streaming agent loop, 91 core + 161 arsenal tools, LLM eval lab, biometric session gate, 138 tests). Quick demo: `[Portfolio URL]`. Would you be open to reviewing my application? Thanks!
 
 ### B. No connection / follow-up note (≤ 300 chars)
 > Hi `[Name]` — following up on my application for `[role]` at `[company]`. My portfolio has a 2-min demo of AURA, a local-first AI assistant I built end to end with Next.js/TypeScript/SQLite. `[Portfolio URL]` — happy to send more if useful. Thanks for your time!
@@ -67,7 +67,7 @@ Includes demo scripts, recording tips, and copy-paste outreach messages for jobs
 >
 > Why it might fit `[Company]`: `[one specific line tying your work to their product/stack — e.g. "you're building agents that need safe tool execution and evaluation, which is exactly what I focused on"]`.
 >
-> Stack: Next.js/React/TypeScript, SQLite, Electron, Docker. 28 test files / 135 tests, 40/40 benchmark scenarios, clean build.
+> Stack: Next.js/React/TypeScript, SQLite, Electron, Docker. 28 test files / 138 tests, 40/40 benchmark scenarios, clean build.
 >
 > 2-minute demo: `[Demo Video URL]` · Case study: `[Portfolio URL]` · Code: `https://github.com/BHARGAV15008/AURA-A-Personal-Assistant`
 >

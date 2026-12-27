@@ -26,7 +26,7 @@ This document describes the **actual technologies, libraries, runtime services, 
 | **OS control** | Sway IPC Unix socket, `swaymsg`, `xdotool`, `wtype`, `grim`, `wl-copy`, media/brightness CLIs | — | Capability-probed desktop automation |
 | **Desktop shell** | Electron + electron-forge + esbuild | 28.3.3 / 8.1.2 | Loopback server spawn, tray, preload, packaging config |
 | **Container** | Docker multi-stage on `node:22-alpine` | — | Unprivileged runtime, persistent `/app/data` volume |
-| **Testing** | Vitest | 2.1.9 | 28 test files / 135 tests |
+| **Testing** | Vitest | 2.1.9 | 28 test files / 138 tests |
 | **Lint / types** | ESLint flat config + `eslint-config-next`, `next typegen && tsc --noEmit` | ESLint 10.17.0 | 0 lint errors; clean typecheck |
 | **CI** | GitHub Actions | — | Lint, typecheck, tests, benchmark, build, Docker |
 | **Observability (optional)** | OpenTelemetry packages, Sentry packages | see §10 | Present but inert without configuration |
@@ -44,7 +44,7 @@ This document describes the **actual technologies, libraries, runtime services, 
 | Streaming | Server-Sent Events (SSE) | Token, tool-call, tool-result, citation events |
 | Markdown | `react-markdown` + `remark-gfm` | Tables, task lists, code blocks |
 | Icons | `lucide-react` | Consistent outline icon set |
-| 3D Big Bang universe | Custom 2D-canvas 3D engine (`SystemGraph3D.tsx`, `system-graph/universe3d.ts`, `DetailsPanel.tsx`) | No Three.js dependency; camera presets, 360° rotation, free pan, 0.35x–4.0x zoom, Fibonacci shells, curved plasma links, peak-zoom cards, fullscreen, interactive architecture/flow diagrams |
+| 3D Big Bang universe | Custom 2D-canvas 3D engine (`SystemGraph3D.tsx`, `system-graph/universe3d.ts`, `DetailsPanel.tsx`) | No Three.js dependency; hollow hex-portal core, nested tilted orbit lanes with lane guides, camera presets, 360° rotation, free pan, 0.35x–4.0x zoom, curved plasma links, peak-zoom cards, fullscreen, interactive architecture/flow diagrams |
 | Gesture symbols | SVG/CSS components (`GestureVisuals.tsx`) | Animated illustrative hand symbols |
 | Assistant visuals | `AuraOrb`, `AuraHumanoid`, `AuraCore`, `Waveform` | Orb / humanoid display modes |
 | Camera runtime | `GestureRuntimeProvider`, `VisionModePanel`, `mediapipe-client.ts` | Background camera loop; throttled when tab is hidden |
