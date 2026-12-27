@@ -167,75 +167,93 @@ export function drawNodes(p: DrawNodesParams): Hit[] {
 
     if (n.kind === 'system') {
       const cr = r * 1.55;
-      // Volumetric radial singularity glow
-      const sysGlow = ctx.createRadialGradient(sx, sy, r * 0.2, sx, sy, cr * 1.85);
-      sysGlow.addColorStop(0, 'rgba(224,242,254,0.92)');
-      sysGlow.addColorStop(0.28, 'rgba(56,189,248,0.45)');
-      sysGlow.addColorStop(0.6, 'rgba(99,102,241,0.18)');
+      // Soft atmospheric aura (transparent, never a solid opaque ball)
+      const sysGlow = ctx.createRadialGradient(sx, sy, r * 0.4, sx, sy, cr * 2.0);
+      sysGlow.addColorStop(0, 'rgba(56,189,248,0.16)');
+      sysGlow.addColorStop(0.5, 'rgba(99,102,241,0.08)');
       sysGlow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sysGlow;
       ctx.beginPath();
-      ctx.arc(sx, sy, cr * 1.85, 0, Math.PI * 2);
+      ctx.arc(sx, sy, cr * 2.0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Segmented 4-quadrant HUD brackets (non-round crystalline frame)
       ctx.save();
-      ctx.setLineDash([5, 7]);
-      ctx.lineDashOffset = -now * 0.01;
-      ctx.strokeStyle = 'rgba(56,189,248,0.88)';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(sx, sy, cr, 0, Math.PI * 2);
-      ctx.stroke();
+      const brkR = cr * 1.12;
+      const brkRot = now * 0.00018;
+      for (let b = 0; b < 4; b++) {
+        const a = brkRot + (b * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.arc(sx, sy, brkR, a - 0.24, a + 0.24);
+        ctx.strokeStyle = b % 2 === 0 ? 'rgba(56,189,248,0.8)' : 'rgba(167,139,250,0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
 
       if (fx) {
         // 24-tick laser azimuth bezel
-        const dialR = cr * 1.28;
-        const dialRot = now * 0.00025;
+        const dialR = cr * 1.3;
+        const dialRot = -now * 0.00022;
         for (let k = 0; k < 24; k++) {
           const a = dialRot + (k / 24) * Math.PI * 2;
           const major = k % 6 === 0;
           ctx.beginPath();
-          ctx.moveTo(sx + Math.cos(a) * (dialR - (major ? 5 : 2.5)), sy + Math.sin(a) * (dialR - (major ? 5 : 2.5)));
+          ctx.moveTo(sx + Math.cos(a) * (dialR - (major ? 5.5 : 2.5)), sy + Math.sin(a) * (dialR - (major ? 5.5 : 2.5)));
           ctx.lineTo(sx + Math.cos(a) * dialR, sy + Math.sin(a) * dialR);
-          ctx.strokeStyle = major ? 'rgba(167,139,250,0.85)' : 'rgba(56,189,248,0.4)';
-          ctx.lineWidth = major ? 1.5 : 0.9;
+          ctx.strokeStyle = major ? 'rgba(167,139,250,0.9)' : 'rgba(56,189,248,0.38)';
+          ctx.lineWidth = major ? 1.6 : 0.9;
           ctx.stroke();
         }
       }
       ctx.restore();
 
-      const grad = ctx.createLinearGradient(sx - r, sy - r, sx + r, sy + r);
-      grad.addColorStop(0, '#4f46e5');
-      grad.addColorStop(0.5, '#0ea5e9');
-      grad.addColorStop(1, '#a855f7');
-      const hexPath = (radius: number, rotOffset = 0) => {
+      // Hollow counter-rotating Star-Octahedron (two intersecting wireframe diamonds)
+      const drawDiamond = (radius: number, rot: number, stroke: string, fillAlpha: number, lw: number) => {
         ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const ang = Math.PI / 6 + rotOffset + (k * Math.PI) / 3;
+        for (let k = 0; k < 4; k++) {
+          const ang = rot + (k * Math.PI) / 2;
           const px = sx + Math.cos(ang) * radius;
           const py = sy + Math.sin(ang) * radius;
           if (k === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.closePath();
+        ctx.fillStyle = `rgba(14, 165, 233, ${fillAlpha})`;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
       };
-      hexPath(r, now * 0.00018);
-      ctx.fillStyle = grad;
-      ctx.shadowBlur = 26;
+
+      const rotA = now * 0.00045;
+      const rotB = -now * 0.00035 + Math.PI / 4;
+      ctx.save();
+      ctx.shadowBlur = 14;
       ctx.shadowColor = '#38bdf8';
-      ctx.fill();
+      drawDiamond(r * 1.05, rotA, 'rgba(56,189,248,0.92)', 0.06, 1.5);
+      drawDiamond(r * 0.96, rotB, 'rgba(168,85,247,0.88)', 0.05, 1.4);
+      drawDiamond(r * 0.56, rotA * 1.6, 'rgba(224,242,254,0.8)', 0.04, 1.1);
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      hexPath(r * 0.62, -now * 0.00028);
-      ctx.strokeStyle = 'rgba(224,242,254,0.5)';
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(sx, sy, 3.2 + Math.sin(now * 0.004) * 1.0, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
+
+      // Vertex nodes + crosshairs connecting to a crisp center spark
+      for (let k = 0; k < 4; k++) {
+        const ang = rotA + (k * Math.PI) / 2;
+        const vx = sx + Math.cos(ang) * (r * 1.05);
+        const vy = sy + Math.sin(ang) * (r * 1.05);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(vx, vy);
+        ctx.strokeStyle = 'rgba(125,211,252,0.28)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(vx, vy, 2.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fill();
+      }
+      // Tiny diamond center spark
+      drawDiamond(4.2 + Math.sin(now * 0.004) * 0.9, rotB, '#ffffff', 0.5, 1.0);
+      ctx.restore();
     } else if (n.kind === 'group') {
       const halo = r * 2.1;
       ctx.save();

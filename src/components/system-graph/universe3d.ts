@@ -3,9 +3,10 @@
  *
  * Ported from Dhiyami's `frontend/src/lib/universe3d.ts` (camera presets,
  * unrestricted 360° rotation, perspective projection, deep-space starfield,
- * nebula aura and wireframe orbital cages) and adapted for AURA's canvas
- * renderer. Pure math only — no React or DOM dependencies beyond the 2D
- * canvas context passed into `drawUniverseBackdrop`.
+ * nebula aura and orbital guides) and adapted for AURA's canvas renderer, with
+ * oriented orbit-lane rings for the 3D host system layout. Pure math only — no
+ * React or DOM dependencies beyond the 2D canvas context passed into
+ * `drawUniverseBackdrop`.
  */
 
 export type CameraPresetId = 'universe' | 'top' | 'side' | 'front' | 'iso';
@@ -45,6 +46,9 @@ export const CAMERA_PRESETS: Record<
 
 export const MIN_UNIVERSE_ZOOM = 0.35;
 export const MAX_UNIVERSE_ZOOM = 4.0;
+
+/** Perspective FOV shared by orbit-lane layout, orbit guides and node projection. */
+export const UNIVERSE_FOV = 1250;
 
 export function createCamera3D(initialZoom = 1.0): Camera3D {
   return {
@@ -149,22 +153,67 @@ export function generateStarfield(count = 360, accentColor = '#38bdf8'): Star3D[
   return stars;
 }
 
-export function fibonacciSpherePoint(
-  index: number,
-  total: number,
-  radius: number,
-  swirlAngle = 0
-): { x: number; y: number; z: number } {
-  const n = Math.max(1, total);
-  // Golden-angle Fibonacci distribution across a full 3D sphere.
-  const yNorm = n === 1 ? 0 : 1 - (index / (n - 1)) * 2;
-  const clampedY = Math.max(-0.92, Math.min(0.92, yNorm));
-  const ringR = Math.sqrt(Math.max(0, 1 - clampedY * clampedY));
-  const theta = index * 2.399963229728653 + swirlAngle;
+interface OrbitBasis {
+  u: { x: number; y: number; z: number };
+  v: { x: number; y: number; z: number };
+  w: { x: number; y: number; z: number };
+}
+
+function defaultViewOrbitBasis(): OrbitBasis {
+  // Inverse of the default Universe camera rotation (R = Rx(pitch) * Ry(yaw)).
+  // U/V span the screen plane, W points toward the viewer, so a ring laid out
+  // with these axes reads as a clean orbit around the core at the default view
+  // and still rotates naturally as a 3D ring when the camera is orbited.
+  const { yaw, pitch } = CAMERA_PRESETS.universe;
+  const cy = Math.cos(yaw);
+  const sy = Math.sin(yaw);
+  const cp = Math.cos(pitch);
+  const sp = Math.sin(pitch);
   return {
-    x: Math.cos(theta) * ringR * radius,
-    y: clampedY * radius,
-    z: Math.sin(theta) * ringR * radius,
+    u: { x: cy, y: 0, z: -sy },
+    v: { x: -sp * sy, y: cp, z: -sp * cy },
+    w: { x: cp * sy, y: sp, z: cp * cy },
+  };
+}
+
+const ORBIT_BASIS = defaultViewOrbitBasis();
+
+/**
+ * Point on an oriented 3D orbit ring around the origin. `tilt` folds the ring
+ * toward the viewer (making the projected ellipse narrower, giving depth) and
+ * `roll` rotates the ellipse in its plane around the core.
+ */
+export function orbitRingPoint3D(
+  angle: number,
+  radius: number,
+  tilt: number,
+  roll: number
+): { x: number; y: number; z: number } {
+  const cosA = Math.cos(angle);
+  const sinA = Math.sin(angle);
+  const cosT = Math.cos(tilt);
+  const sinT = Math.sin(tilt);
+  const cosR = Math.cos(roll);
+  const sinR = Math.sin(roll);
+  const { u, v, w } = ORBIT_BASIS;
+
+  // Tilt V toward W so the projected orbit gains depth and a compact ratio.
+  const vx = v.x * cosT - w.x * sinT;
+  const vy = v.y * cosT - w.y * sinT;
+  const vz = v.z * cosT - w.z * sinT;
+
+  // Roll the orbit axes in-plane.
+  const ux = u.x * cosR + vx * sinR;
+  const uy = u.y * cosR + vy * sinR;
+  const uz = u.z * cosR + vz * sinR;
+  const rx = -u.x * sinR + vx * cosR;
+  const ry = -u.y * sinR + vy * cosR;
+  const rz = -u.z * sinR + vz * cosR;
+
+  return {
+    x: ux * cosA * radius + rx * sinA * radius,
+    y: uy * cosA * radius + ry * sinA * radius,
+    z: uz * cosA * radius + rz * sinA * radius,
   };
 }
 
@@ -214,8 +263,21 @@ export function projectPoint3D(
   };
 }
 
+export interface BackdropOrbit {
+  radius: number;
+  tilt: number;
+  roll: number;
+  color: string;
+  dashed?: boolean;
+  phase?: number;
+  swirl?: number;
+}
+
 /**
- * Draws 3D celestial meridian/equatorial cages + Big Bang nebula corona.
+ * Draws the deep-space nebula corona, 3D starfield and orbital guides. When
+ * `orbits` is supplied, exact oriented 3D orbit rings (matching the node lanes)
+ * are rendered; otherwise the legacy spherical meridian wireframe cages are
+ * used as a fallback.
  */
 export function drawUniverseBackdrop(
   ctx: CanvasRenderingContext2D,
@@ -229,13 +291,14 @@ export function drawUniverseBackdrop(
   showFx = true,
   drawCenterCore = true,
   originX?: number,
-  originY?: number
+  originY?: number,
+  orbits?: BackdropOrbit[]
 ): void {
   const cx = (originX ?? w * 0.5) + cam.panX;
   const cy = (originY ?? h * 0.5) + cam.panY;
   const baseScale = (Math.min(w, h) / 720) * cam.zoom;
 
-  // Deep cosmic nebula aura spanning the full viewport around the singularity.
+  // Deep cosmic nebula aura spanning the full viewport around the core.
   if (showFx && drawCenterCore) {
     ctx.save();
     ctx.globalAlpha = 0.16 * dimFactor;
@@ -266,7 +329,67 @@ export function drawUniverseBackdrop(
 
   if (!showFx) return;
 
-  // 3D spherical orbital latitude / longitude wireframe cage.
+  if (orbits && orbits.length > 0) {
+    for (let oIdx = 0; oIdx < orbits.length; oIdx += 1) {
+      const orbit = orbits[oIdx];
+      ctx.save();
+
+      const traceOrbit = (start: number, end: number, segments: number) => {
+        ctx.beginPath();
+        let started = false;
+        for (let s = 0; s <= segments; s += 1) {
+          const a = start + ((end - start) * s) / segments;
+          const pt = orbitRingPoint3D(a, orbit.radius, orbit.tilt, orbit.roll);
+          const r = rotatePoint3D(pt.x, pt.y, pt.z, cam.yaw, cam.pitch);
+          const p = projectPoint3D(r.x, r.y, r.z, cx, cy, baseScale, UNIVERSE_FOV);
+          if (!p.visible) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            ctx.moveTo(p.x, p.y);
+            started = true;
+          } else {
+            ctx.lineTo(p.x, p.y);
+          }
+        }
+        ctx.stroke();
+      };
+
+      // Faint full orbital lane.
+      ctx.globalAlpha = Math.max(0.05, 0.24 * dimFactor);
+      ctx.strokeStyle = orbit.color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(orbit.dashed ? [2, 7] : []);
+      traceOrbit(0, Math.PI * 2, 128);
+      ctx.setLineDash([]);
+
+      // Travelling energy sweep + bead along the lane.
+      const phase = orbit.phase ?? oIdx * 1.3;
+      const speed = orbit.swirl ?? 0.03;
+      const head = phase + timeSec * speed * 4.5;
+      ctx.globalAlpha = Math.max(0.1, 0.6 * dimFactor);
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round';
+      traceOrbit(head - 0.5, head, 16);
+      const bp = orbitRingPoint3D(head, orbit.radius, orbit.tilt, orbit.roll);
+      const br = rotatePoint3D(bp.x, bp.y, bp.z, cam.yaw, cam.pitch);
+      const bead = projectPoint3D(br.x, br.y, br.z, cx, cy, baseScale, UNIVERSE_FOV);
+      if (bead.visible) {
+        ctx.fillStyle = '#f0f9ff';
+        ctx.shadowColor = orbit.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(bead.x, bead.y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+    return;
+  }
+
+  // Legacy fallback: 3D spherical orbital latitude / longitude wireframe cage.
   const cageRadii = [
     { r: 155, color: 'rgba(129, 140, 248, 0.22)', rot: timeSec * 0.08 },
     { r: 268, color: accent, rot: -timeSec * 0.05 },

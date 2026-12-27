@@ -29,11 +29,12 @@ import {
   applyPreset,
   createCamera3D,
   drawUniverseBackdrop,
-  fibonacciSpherePoint,
   generateStarfield,
+  orbitRingPoint3D,
   projectPoint3D,
   rotatePoint3D,
   stepCamera3D,
+  UNIVERSE_FOV,
   type Camera3D,
   type CameraPresetId,
 } from './system-graph/universe3d';
@@ -97,6 +98,93 @@ const LAYER_TOGGLES: Array<{ key: 'processes' | 'activities' | 'links'; label: s
   { key: 'links', label: 'Flow links' },
 ];
 
+interface OrbitLane {
+  id: string;
+  radius: number;
+  /** Folds the ring toward the viewer: projected minor axis = radius * cos(tilt). */
+  tilt: number;
+  /** Shared in-plane rotation so all lanes read as nested ellipses. */
+  roll: number;
+  phase: number;
+  /** Orbital angular speed in rad/s (negative = retrograde). */
+  swirl: number;
+  color: string;
+  dashed?: boolean;
+}
+
+/**
+ * Shared in-plane roll keeps every lane a concentric, nested ellipse around the
+ * core at the default camera, while differing tilts give each layer its own 3D
+ * inclination when the camera is orbited.
+ */
+const ORBIT_ROLL = 0.22;
+
+/** Oriented 3D orbits arranged around the host core (inner -> outer). */
+const GROUP_ORBIT: OrbitLane = {
+  id: 'groups',
+  radius: 138,
+  tilt: 0.342,
+  roll: ORBIT_ROLL,
+  phase: 0.55,
+  swirl: 0.03,
+  color: '#a78bfa',
+};
+
+const SOFTWARE_ORBITS: OrbitLane[] = [
+  { id: 'software-0', radius: 190, tilt: 0.497, roll: ORBIT_ROLL, phase: 0.2, swirl: 0.045, color: '#38bdf8' },
+  { id: 'software-1', radius: 216, tilt: 0.534, roll: ORBIT_ROLL, phase: 1.9, swirl: -0.038, color: '#818cf8' },
+  { id: 'software-2', radius: 242, tilt: 0.561, roll: ORBIT_ROLL, phase: 3.5, swirl: 0.032, color: '#22d3ee' },
+  { id: 'software-3', radius: 268, tilt: 0.581, roll: ORBIT_ROLL, phase: 5.0, swirl: -0.028, color: '#60a5fa' },
+];
+
+const ACTIVITY_ORBITS: OrbitLane[] = [
+  { id: 'activities-0', radius: 310, tilt: 0.564, roll: ORBIT_ROLL, phase: 1.16, swirl: 0.02, color: '#34d399' },
+  { id: 'activities-1', radius: 294, tilt: 0.58, roll: ORBIT_ROLL, phase: 3.9, swirl: -0.024, color: '#10b981' },
+];
+
+const ORPHAN_ORBIT: OrbitLane = {
+  id: 'orphans',
+  radius: 166,
+  tilt: 0.469,
+  roll: ORBIT_ROLL,
+  phase: 0.78,
+  swirl: 0.036,
+  color: '#94a3b8',
+  dashed: true,
+};
+
+const ORBIT_GUIDES: OrbitLane[] = [
+  GROUP_ORBIT,
+  ORPHAN_ORBIT,
+  ...SOFTWARE_ORBITS,
+  ...ACTIVITY_ORBITS,
+];
+
+/**
+ * Evenly spreads items across lanes (round-robin so importance is distributed)
+ * and places each item on its lane's projected 3D orbit ring.
+ */
+function placeOnOrbits<T>(
+  items: T[],
+  lanes: OrbitLane[],
+  timeSec: number,
+  place: (item: T, lane: OrbitLane, point: { x: number; y: number; z: number }) => void
+): void {
+  if (items.length === 0 || lanes.length === 0) return;
+  const buckets: T[][] = lanes.map(() => []);
+  items.forEach((item, idx) => {
+    buckets[idx % lanes.length].push(item);
+  });
+  buckets.forEach((bucket, laneIdx) => {
+    if (bucket.length === 0) return;
+    const lane = lanes[laneIdx];
+    bucket.forEach((item, rank) => {
+      const angle = lane.phase + (rank / bucket.length) * Math.PI * 2 + timeSec * lane.swirl;
+      place(item, lane, orbitRingPoint3D(angle, lane.radius, lane.tilt, lane.roll));
+    });
+  });
+}
+
 function hexToRgba(hex: string, alpha: number): string {
   const clean = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#818cf8';
   const r = parseInt(clean.slice(1, 3), 16);
@@ -109,6 +197,24 @@ function clampZoom(zoom: number): number {
   return Math.min(MAX_UNIVERSE_ZOOM, Math.max(MIN_UNIVERSE_ZOOM, Number(zoom.toFixed(2))));
 }
 
+function tracePolygon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  radius: number,
+  sides: number,
+  rotation = 0
+): void {
+  for (let i = 0; i < sides; i += 1) {
+    const a = rotation + (i / sides) * Math.PI * 2;
+    const vx = x + Math.cos(a) * radius;
+    const vy = y + Math.sin(a) * radius;
+    if (i === 0) ctx.moveTo(vx, vy);
+    else ctx.lineTo(vx, vy);
+  }
+  ctx.closePath();
+}
+
 function drawPolygon(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -118,13 +224,28 @@ function drawPolygon(
   rotation = 0
 ): void {
   ctx.beginPath();
-  for (let i = 0; i < sides; i += 1) {
-    const a = rotation + (i / sides) * Math.PI * 2;
-    const vx = x + Math.cos(a) * radius;
-    const vy = y + Math.sin(a) * radius;
-    if (i === 0) ctx.moveTo(vx, vy);
-    else ctx.lineTo(vx, vy);
-  }
+  tracePolygon(ctx, x, y, radius, sides, rotation);
+}
+
+/** Centered chamfered (cut-corner) rectangle path — used for angular UI tags. */
+function traceChamferedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  cut: number
+): void {
+  const c = Math.min(cut, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + c, y);
+  ctx.lineTo(x + w - c, y);
+  ctx.lineTo(x + w, y + c);
+  ctx.lineTo(x + w, y + h - c);
+  ctx.lineTo(x + w - c, y + h);
+  ctx.lineTo(x + c, y + h);
+  ctx.lineTo(x, y + h - c);
+  ctx.lineTo(x, y + c);
   ctx.closePath();
 }
 
@@ -179,10 +300,10 @@ interface LabelCandidate {
 function collisionRadiusOf(item: ProjectedNode): number {
   const kind = item.node.kind;
   if (kind === 'system') return item.radius * 2.2;
-  if (kind === 'software') return item.radius + 2.5;
-  if (kind === 'process') return item.radius * 1.45 + 1.5;
-  if (kind === 'group') return item.radius + 5;
-  return item.radius * 1.2 + 1.5;
+  if (kind === 'software') return item.radius * 1.16 + 2.5;
+  if (kind === 'process') return item.radius * 1.62 + 1.5;
+  if (kind === 'group') return item.radius * 1.2 + 5;
+  return item.radius * 1.5 + 1.5;
 }
 
 function rectsOverlap(a: Rect2D, b: Rect2D, gap = 2): boolean {
@@ -282,9 +403,10 @@ function relaxProjectedLayout(
 }
 
 /**
- * Refined Big Bang host core: soft accretion aura, tilted orbiting rings with
- * travelling beads, low-alpha starburst rays, lens flare and a glassy
- * event-horizon sphere instead of a flat neon blob.
+ * Refined Big Bang host core: an angular, hollow, faceted hexagonal stargate
+ * (not a solid sphere) wrapped by counter-rotating segmented gate arcs, an
+ * octagonal reticle, a pulsar beam and a hot inner spindle, with tilted
+ * accretion ellipses and gravity-wave pulses when FX are enabled.
  */
 function drawHostCore(
   ctx: CanvasRenderingContext2D,
@@ -300,11 +422,11 @@ function drawHostCore(
   ctx.save();
   ctx.globalAlpha = alpha;
 
-  // 1. Ambient accretion aura
-  const aura = ctx.createRadialGradient(x, y, R * 0.3, x, y, R * 4.2);
-  aura.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
-  aura.addColorStop(0.28, 'rgba(56, 189, 248, 0.1)');
-  aura.addColorStop(0.55, 'rgba(99, 102, 241, 0.055)');
+  // 1. Ambient gravitational halo
+  const aura = ctx.createRadialGradient(x, y, R * 0.2, x, y, R * 4.2);
+  aura.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
+  aura.addColorStop(0.3, 'rgba(56, 189, 248, 0.1)');
+  aura.addColorStop(0.56, 'rgba(99, 102, 241, 0.055)');
   aura.addColorStop(1, 'rgba(2, 6, 23, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath();
@@ -312,36 +434,28 @@ function drawHostCore(
   ctx.fill();
 
   if (fx) {
-    // 2. Gravity wave pulses
+    // 2. Gravity-wave pulses radiating from the gate
     for (let k = 0; k < 2; k += 1) {
       const t = (timeSec * 0.34 + k * 0.5) % 1;
-      const rr = R * (1.25 + t * 2.6);
+      const rr = R * (1.5 + t * 2.6);
       ctx.beginPath();
       ctx.arc(x, y, rr, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - t) * 0.2})`;
+      ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - t) * 0.18})`;
       ctx.lineWidth = 1.1;
       ctx.stroke();
     }
 
-    // 3. Tilted accretion orbits: faint ellipse + bright travelling arc + bead
-    const orbits: Array<{
-      rx: number;
-      ry: number;
-      rot: number;
-      speed: number;
-      phase: number;
-      color: string;
-    }> = [
-      { rx: R * 1.85, ry: R * 0.62, rot: -0.42, speed: 0.55, phase: 0.2, color: '#7dd3fc' },
-      { rx: R * 2.55, ry: R * 0.82, rot: 0.34, speed: -0.38, phase: 2.1, color: '#a5b4fc' },
-      { rx: R * 3.15, ry: R * 1.0, rot: 0.12, speed: 0.24, phase: 4.2, color: '#67e8f9' },
+    // 3. Tilted accretion ellipses with travelling energy beads (inside lane 0)
+    const orbits: Array<{ rx: number; ry: number; rot: number; speed: number; phase: number; color: string }> = [
+      { rx: R * 2.18, ry: R * 0.72, rot: -0.36, speed: 0.62, phase: 0.3, color: '#7dd3fc' },
+      { rx: R * 2.48, ry: R * 0.86, rot: 0.42, speed: -0.44, phase: 2.4, color: '#a5b4fc' },
     ];
     for (const o of orbits) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(o.rot);
 
-      ctx.strokeStyle = hexToRgba(o.color, 0.16);
+      ctx.strokeStyle = hexToRgba(o.color, 0.14);
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.ellipse(0, 0, o.rx, o.ry, 0, 0, Math.PI * 2);
@@ -351,7 +465,7 @@ function drawHostCore(
       const span = 0.95;
       ctx.beginPath();
       ctx.ellipse(0, 0, o.rx, o.ry, 0, head - span, head);
-      ctx.strokeStyle = hexToRgba(o.color, 0.78);
+      ctx.strokeStyle = hexToRgba(o.color, 0.8);
       ctx.lineWidth = 1.6;
       ctx.lineCap = 'round';
       ctx.stroke();
@@ -364,83 +478,222 @@ function drawHostCore(
       ctx.shadowColor = o.color;
       ctx.shadowBlur = 8;
       ctx.fill();
-      ctx.shadowBlur = 0;
       ctx.restore();
     }
+  }
 
-    // 4. Thin starburst rays fading outward
-    const rayCount = 8;
-    for (let i = 0; i < rayCount; i += 1) {
-      const ang = (i / rayCount) * Math.PI * 2 + timeSec * 0.12;
-      const len = R * (i % 2 === 0 ? 2.7 : 1.9) + Math.sin(timeSec * 1.6 + i) * R * 0.12;
-      const grad = ctx.createLinearGradient(
-        x + Math.cos(ang) * R,
-        y + Math.sin(ang) * R,
-        x + Math.cos(ang) * len,
-        y + Math.sin(ang) * len
-      );
-      grad.addColorStop(0, 'rgba(125, 211, 252, 0.42)');
-      grad.addColorStop(1, 'rgba(125, 211, 252, 0)');
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.25;
-      ctx.lineCap = 'round';
+  // 4. Pulsar beams: vertical spindle + faint horizontal filament.
+  const pulse = fx ? 0.82 + 0.18 * Math.sin(timeSec * 2.2) : 0.85;
+  const vBeam = ctx.createLinearGradient(x, y - R * 3.05, x, y + R * 3.05);
+  vBeam.addColorStop(0, 'rgba(186, 230, 253, 0)');
+  vBeam.addColorStop(0.32, 'rgba(125, 211, 252, 0.22)');
+  vBeam.addColorStop(0.5, `rgba(255, 255, 255, ${0.78 * pulse})`);
+  vBeam.addColorStop(0.68, 'rgba(125, 211, 252, 0.22)');
+  vBeam.addColorStop(1, 'rgba(186, 230, 253, 0)');
+  ctx.strokeStyle = vBeam;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y - R * 3.05);
+  ctx.lineTo(x, y + R * 3.05);
+  ctx.stroke();
+
+  const hBeam = ctx.createLinearGradient(x - R * 2.55, y, x + R * 2.55, y);
+  hBeam.addColorStop(0, 'rgba(186, 230, 253, 0)');
+  hBeam.addColorStop(0.42, 'rgba(186, 230, 253, 0.14)');
+  hBeam.addColorStop(0.5, `rgba(255, 255, 255, ${0.5 * pulse})`);
+  hBeam.addColorStop(0.58, 'rgba(186, 230, 253, 0.14)');
+  hBeam.addColorStop(1, 'rgba(186, 230, 253, 0)');
+  ctx.strokeStyle = hBeam;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(x - R * 2.55, y);
+  ctx.lineTo(x + R * 2.55, y);
+  ctx.stroke();
+
+  // 5. Counter-rotating segmented gate arcs around the portal.
+  const gateArcs = (
+    radius: number,
+    count: number,
+    span: number,
+    rotation: number,
+    color: string,
+    width: number,
+    glow: number
+  ) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    if (glow > 0) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = glow;
+    }
+    const step = (Math.PI * 2) / count;
+    for (let i = 0; i < count; i += 1) {
+      const start = rotation + i * step;
       ctx.beginPath();
-      ctx.moveTo(x + Math.cos(ang) * R * 0.9, y + Math.sin(ang) * R * 0.9);
-      ctx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      ctx.arc(x, y, radius, start, start + span);
       ctx.stroke();
     }
+    ctx.restore();
+  };
+  gateArcs(R * 1.78, 3, 0.78, fx ? timeSec * 0.35 : 0.3, 'rgba(125, 211, 252, 0.85)', 2.1, fx ? 10 : 0);
+  gateArcs(R * 1.98, 6, 0.22, fx ? -timeSec * 0.5 : 0.1, 'rgba(165, 180, 252, 0.62)', 1.4, 0);
 
-    // 5. Lens-flare streak
-    const flare = ctx.createLinearGradient(x - R * 3.6, y, x + R * 3.6, y);
-    flare.addColorStop(0, 'rgba(186, 230, 253, 0)');
-    flare.addColorStop(0.42, 'rgba(186, 230, 253, 0.16)');
-    flare.addColorStop(0.5, 'rgba(255, 255, 255, 0.65)');
-    flare.addColorStop(0.58, 'rgba(186, 230, 253, 0.16)');
-    flare.addColorStop(1, 'rgba(186, 230, 253, 0)');
-    ctx.strokeStyle = flare;
-    ctx.lineWidth = 1.4;
+  // 6. Thin octagonal reticle with vertex jewels.
+  const reticleRot = (fx ? timeSec * 0.08 : 0) + Math.PI / 8;
+  drawPolygon(ctx, x, y, R * 1.48, 8, reticleRot);
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.34)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+  for (let i = 0; i < 8; i += 1) {
+    const a = reticleRot + (i / 8) * Math.PI * 2;
     ctx.beginPath();
-    ctx.moveTo(x - R * 3.6, y);
-    ctx.lineTo(x + R * 3.6, y);
+    ctx.arc(x + Math.cos(a) * R * 1.48, y + Math.sin(a) * R * 1.48, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 7. Hollow faceted hexagonal stargate body (replaces the solid sphere).
+  const portalRot = (fx ? Math.sin(timeSec * 0.45) * 0.06 : 0) - Math.PI / 2;
+  const outerR = R * 1.08;
+  const innerR = R * 0.64;
+  const vertex = (radius: number, i: number) => {
+    const a = portalRot + (i / 6) * Math.PI * 2;
+    return { x: x + Math.cos(a) * radius, y: y + Math.sin(a) * radius };
+  };
+  const facetStyles: Array<[string, string]> = [
+    ['rgba(224, 242, 254, 0.62)', 'rgba(56, 189, 248, 0.14)'],
+    ['rgba(56, 189, 248, 0.5)', 'rgba(79, 70, 229, 0.1)'],
+    ['rgba(79, 70, 233, 0.5)', 'rgba(30, 27, 75, 0.1)'],
+    ['rgba(30, 27, 75, 0.72)', 'rgba(12, 16, 40, 0.12)'],
+    ['rgba(49, 46, 129, 0.58)', 'rgba(56, 189, 248, 0.08)'],
+    ['rgba(125, 211, 252, 0.48)', 'rgba(224, 242, 254, 0.14)'],
+  ];
+  for (let i = 0; i < 6; i += 1) {
+    const o1 = vertex(outerR, i);
+    const o2 = vertex(outerR, i + 1);
+    const i1 = vertex(innerR, i);
+    const i2 = vertex(innerR, i + 1);
+    const [outerCol, innerCol] = facetStyles[i];
+    const g = ctx.createLinearGradient(
+      (o1.x + o2.x) / 2,
+      (o1.y + o2.y) / 2,
+      (i1.x + i2.x) / 2,
+      (i1.y + i2.y) / 2
+    );
+    g.addColorStop(0, outerCol);
+    g.addColorStop(1, innerCol);
+    ctx.beginPath();
+    ctx.moveTo(o1.x, o1.y);
+    ctx.lineTo(o2.x, o2.y);
+    ctx.lineTo(i2.x, i2.y);
+    ctx.lineTo(i1.x, i1.y);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+
+  // Hollow inner window: a deep-space opening, not a solid body.
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const v = vertex(innerR, i);
+    if (i === 0) ctx.moveTo(v.x, v.y);
+    else ctx.lineTo(v.x, v.y);
+  }
+  ctx.closePath();
+  const windowGrad = ctx.createRadialGradient(x, y, R * 0.08, x, y, innerR * 1.05);
+  windowGrad.addColorStop(0, 'rgba(8, 28, 60, 0.9)');
+  windowGrad.addColorStop(0.55, 'rgba(4, 12, 30, 0.86)');
+  windowGrad.addColorStop(1, 'rgba(2, 6, 18, 0.72)');
+  ctx.fillStyle = windowGrad;
+  ctx.fill();
+
+  // Hollow-core nucleus: hot spindle + inner diamond.
+  ctx.beginPath();
+  ctx.moveTo(x, y - R * 0.36);
+  ctx.lineTo(x + R * 0.16, y);
+  ctx.lineTo(x, y + R * 0.36);
+  ctx.lineTo(x - R * 0.16, y);
+  ctx.closePath();
+  const nucleus = ctx.createLinearGradient(x, y - R * 0.36, x, y + R * 0.36);
+  nucleus.addColorStop(0, '#f0f9ff');
+  nucleus.addColorStop(0.5, '#7dd3fc');
+  nucleus.addColorStop(1, '#38bdf8');
+  ctx.save();
+  if (fx) {
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 16 * pulse;
+  }
+  ctx.fillStyle = nucleus;
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(1.4, R * 0.07), 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  // Facet spokes, edges and vertex jewels.
+  ctx.strokeStyle = 'rgba(186, 230, 253, 0.24)';
+  ctx.lineWidth = 0.9;
+  for (let i = 0; i < 6; i += 1) {
+    const o = vertex(outerR, i);
+    const iv = vertex(innerR, i);
+    ctx.beginPath();
+    ctx.moveTo(o.x, o.y);
+    ctx.lineTo(iv.x, iv.y);
     ctx.stroke();
   }
 
-  // 6. Event-horizon sphere: white-hot pinpoint -> cyan -> indigo -> deep space
-  const sphere = ctx.createRadialGradient(x - R * 0.34, y - R * 0.36, R * 0.05, x, y, R);
-  sphere.addColorStop(0, '#ffffff');
-  sphere.addColorStop(0.14, '#e0f2fe');
-  sphere.addColorStop(0.3, '#38bdf8');
-  sphere.addColorStop(0.52, '#4f46e5');
-  sphere.addColorStop(0.78, '#1e1b4b');
-  sphere.addColorStop(0.93, '#070b1c');
-  sphere.addColorStop(1, '#020617');
   ctx.beginPath();
-  ctx.arc(x, y, R, 0, Math.PI * 2);
-  ctx.fillStyle = sphere;
-  ctx.fill();
+  for (let i = 0; i < 6; i += 1) {
+    const v = vertex(outerR, i);
+    if (i === 0) ctx.moveTo(v.x, v.y);
+    else ctx.lineTo(v.x, v.y);
+  }
+  ctx.closePath();
+  if (fx) {
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 12;
+  }
+  ctx.strokeStyle = 'rgba(224, 242, 254, 0.92)';
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.shadowBlur = 0;
 
-  // 7. Rim + crescent highlight
   ctx.beginPath();
-  ctx.arc(x, y, R, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(125, 211, 252, 0.6)';
-  ctx.lineWidth = 1.35;
+  for (let i = 0; i < 6; i += 1) {
+    const v = vertex(innerR, i);
+    if (i === 0) ctx.moveTo(v.x, v.y);
+    else ctx.lineTo(v.x, v.y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.72)';
+  ctx.lineWidth = 1.05;
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(x, y, R - 2.2, Math.PI * 0.92, Math.PI * 1.58);
-  ctx.strokeStyle = 'rgba(224, 242, 254, 0.7)';
-  ctx.lineWidth = 1.3;
-  ctx.lineCap = 'round';
-  ctx.stroke();
-
-  // 8. Selection / hover ring
-  if (selected || hovered) {
+  for (let i = 0; i < 6; i += 1) {
+    const v = vertex(outerR, i);
     ctx.beginPath();
-    ctx.arc(x, y, R + 9, 0, Math.PI * 2);
-    ctx.strokeStyle = selected ? '#ffffff' : 'rgba(125, 211, 252, 0.8)';
+    ctx.arc(v.x, v.y, Math.max(1.7, R * 0.065), 0, Math.PI * 2);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(v.x, v.y, Math.max(0.9, R * 0.03), 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+  }
+
+  // 8. Selection / hover reticle: rotating diamond frame (not a circle).
+  if (selected || hovered) {
+    const rot = Math.PI / 4 + (fx ? timeSec * 0.14 : 0);
+    drawPolygon(ctx, x, y, R * 2.08, 4, rot);
+    ctx.strokeStyle = selected ? '#ffffff' : 'rgba(125, 211, 252, 0.82)';
     ctx.lineWidth = selected ? 1.9 : 1.3;
     ctx.shadowColor = '#38bdf8';
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 12;
     ctx.stroke();
     ctx.shadowBlur = 0;
   }
@@ -448,7 +701,7 @@ function drawHostCore(
   ctx.restore();
 }
 
-/** Host core name badge + telemetry sub-line; returns its bounding rect for label culling. */
+/** Host core badge (name + telemetry sub-line inside one chamfered plate). */
 function drawCorePill(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -458,45 +711,44 @@ function drawCorePill(
   selected: boolean
 ): Rect2D {
   ctx.save();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
   ctx.font = '600 10.5px ui-sans-serif, system-ui, sans-serif';
   const text = clipText(ctx, label, 180);
   const tw = ctx.measureText(text).width;
-  const pw = tw + 27;
-  const ph = 20;
+  let subText = '';
+  let sw = 0;
+  if (sublabel) {
+    ctx.font = '500 8.5px ui-sans-serif, system-ui, sans-serif';
+    subText = clipText(ctx, sublabel, 180);
+    sw = ctx.measureText(subText).width;
+  }
+  const pw = Math.max(tw, sw) + 32;
+  const ph = sublabel ? 34 : 21;
   const px = x - pw / 2;
   const py = y;
-  drawRoundedRect(ctx, px, py, pw, ph, 10);
-  ctx.fillStyle = 'rgba(3, 8, 20, 0.86)';
+  traceChamferedRect(ctx, px, py, pw, ph, 6);
+  ctx.fillStyle = 'rgba(3, 8, 20, 0.9)';
   ctx.fill();
-  ctx.strokeStyle = selected ? 'rgba(255, 255, 255, 0.7)' : 'rgba(125, 211, 252, 0.36)';
+  ctx.strokeStyle = selected ? 'rgba(255, 255, 255, 0.72)' : 'rgba(125, 211, 252, 0.38)';
   ctx.lineWidth = 1;
   ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(px + 11, py + ph / 2, 2.3, 0, Math.PI * 2);
+
+  const labelY = sublabel ? py + 11.5 : py + ph / 2;
+  drawPolygon(ctx, px + 12, labelY, 3.1, 4, Math.PI / 4);
   ctx.fillStyle = '#67e8f9';
   ctx.fill();
+  ctx.font = '600 10.5px ui-sans-serif, system-ui, sans-serif';
   ctx.fillStyle = '#e0f2fe';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, px + 18, py + ph / 2 + 0.5);
+  ctx.fillText(text, px + 19, labelY + 0.5);
 
-  let rect: Rect2D = { x: px, y: py, w: pw, h: ph };
   if (sublabel) {
-    ctx.font = '500 9px ui-sans-serif, system-ui, sans-serif';
-    const st = clipText(ctx, sublabel, 180);
-    const sw = ctx.measureText(st).width;
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
-    ctx.textAlign = 'center';
-    ctx.fillText(st, x, py + ph + 11);
-    rect = {
-      x: Math.min(px, x - sw / 2),
-      y: py,
-      w: Math.max(pw, sw),
-      h: ph + 16,
-    };
+    ctx.font = '500 8.5px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.95)';
+    ctx.fillText(subText, px + 19, py + 24.5);
   }
   ctx.restore();
-  return rect;
+  return { x: px, y: py, w: pw, h: ph };
 }
 
 /** Collision-aware label pills: selected/hovered labels always draw, others skip if they collide. */
@@ -507,7 +759,16 @@ function drawNodeLabel(
 ): void {
   const { item, selected } = cand;
   const kind = item.node.kind;
-  const gap = kind === 'process' ? item.radius * 1.45 + 3 : item.radius + 4;
+  const gap =
+    kind === 'process'
+      ? item.radius * 1.66 + 3
+      : kind === 'software'
+        ? item.radius * 1.2 + 4
+        : kind === 'group'
+          ? item.radius * 1.2 + 8
+          : kind === 'activity'
+            ? item.radius * 1.55 + 3
+            : item.radius + 4;
   ctx.save();
   ctx.font = selected
     ? '600 11px ui-sans-serif, system-ui, sans-serif'
@@ -528,16 +789,15 @@ function drawNodeLabel(
     }
   }
   placed.push(rect);
-  drawRoundedRect(ctx, rx, ry, pw, ph, 6);
-  ctx.fillStyle = selected ? 'rgba(8, 18, 38, 0.96)' : 'rgba(3, 8, 20, 0.76)';
+  traceChamferedRect(ctx, rx, ry, pw, ph, 4.5);
+  ctx.fillStyle = selected ? 'rgba(8, 18, 38, 0.96)' : 'rgba(3, 8, 20, 0.78)';
   ctx.fill();
   if (selected) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 1;
     ctx.stroke();
   }
-  ctx.beginPath();
-  ctx.arc(rx + 8, ry + ph / 2, 2, 0, Math.PI * 2);
+  drawPolygon(ctx, rx + 8.5, ry + ph / 2, 2.4, 4, Math.PI / 4);
   ctx.fillStyle = cand.accent;
   ctx.fill();
   ctx.textAlign = 'left';
@@ -962,7 +1222,7 @@ export default function SystemGraph3D() {
       const accent = '#38bdf8';
       const dimFactor = selectedRef.current ? 0.35 : 1;
 
-      // Deep-space void + Big Bang nebula/starfield/orbital cages.
+      // Deep-space void + Big Bang nebula/starfield + orbit-lane guides.
       const voidGrad = ctx.createRadialGradient(
         cx,
         cy,
@@ -989,15 +1249,17 @@ export default function SystemGraph3D() {
         cfg.fx,
         true,
         undefined,
-        undefined
+        undefined,
+        ORBIT_GUIDES
       );
 
       // -----------------------------------------------------------------
       // 3D Big Bang layout:
-      //   layer 0 core (system) -> layer 4 category halos (groups)
-      //   -> layer 2 software worlds (outer Fibonacci shell)
-      //   -> layer 1 process satellites orbiting their parent software
-      //   -> layer 3 activity/task comets (outermost shell)
+      //   layer 0 core (system, at origin)
+      //   -> layer 4 category markers on the inner group orbit
+      //   -> layer 2 software portals on four nested tilted orbit lanes
+      //   -> layer 1 process satellites orbiting their parent app
+      //   -> layer 3 activity comets on the two outer orbit lanes
       // -----------------------------------------------------------------
       const byKind: Record<GraphNodeKind, GraphNode[]> = {
         system: [],
@@ -1014,11 +1276,12 @@ export default function SystemGraph3D() {
         worldCoords.set(node.id, { lx: idx === 0 ? 0 : (idx - 0.5) * 42, ly: 0, lz: 0 });
       });
 
+      const placeOnLane = (node: GraphNode, pt: { x: number; y: number; z: number }) => {
+        worldCoords.set(node.id, { lx: pt.x, ly: pt.y, lz: pt.z });
+      };
+
       const groupList = [...byKind.group].sort((a, b) => a.label.localeCompare(b.label));
-      groupList.forEach((node, idx) => {
-        const pt = fibonacciSpherePoint(idx, groupList.length, 154, timeSec * 0.025 + 0.6);
-        worldCoords.set(node.id, { lx: pt.x, ly: pt.y * 0.66, lz: pt.z });
-      });
+      placeOnOrbits(groupList, [GROUP_ORBIT], timeSec, (node, _lane, pt) => placeOnLane(node, pt));
 
       const swList = [...byKind.software].sort(
         (a, b) =>
@@ -1026,10 +1289,7 @@ export default function SystemGraph3D() {
           (b.cpuPct || 0) - (a.cpuPct || 0) ||
           a.label.localeCompare(b.label)
       );
-      swList.forEach((node, idx) => {
-        const pt = fibonacciSpherePoint(idx, swList.length, 300, -timeSec * 0.045 + 1.8);
-        worldCoords.set(node.id, { lx: pt.x, ly: pt.y * 0.72, lz: pt.z });
-      });
+      placeOnOrbits(swList, SOFTWARE_ORBITS, timeSec, (node, _lane, pt) => placeOnLane(node, pt));
 
       const procsByParent = new Map<string, GraphNode[]>();
       for (const proc of byKind.process) {
@@ -1040,28 +1300,28 @@ export default function SystemGraph3D() {
       }
       procsByParent.forEach((satellites, pidKey) => {
         const parentPos = worldCoords.get(pidKey);
-        satellites.forEach((node, idx) => {
-          if (parentPos) {
-            const satRing = 34 + Math.min(30, Math.sqrt(satellites.length) * 7);
+        if (parentPos) {
+          satellites.forEach((node, idx) => {
+            const satRing = 28 + Math.min(26, Math.sqrt(satellites.length) * 6);
             const ang = (idx / Math.max(1, satellites.length)) * Math.PI * 2 + timeSec * 0.28 + idx * 0.3;
-            const tilt = ((idx % 3) - 1) * 14;
+            const tilt = ((idx % 3) - 1) * 12;
             worldCoords.set(node.id, {
-              lx: parentPos.lx + Math.cos(ang) * satRing,
-              ly: parentPos.ly + tilt + Math.sin(ang * 2) * 8,
+              lx: parentPos.lx + Math.cos(ang) * satRing * 0.86,
+              ly: parentPos.ly + tilt + Math.sin(ang * 2) * 7,
               lz: parentPos.lz + Math.sin(ang) * satRing,
             });
-          } else {
-            const pt = fibonacciSpherePoint(idx, satellites.length, 185, timeSec * 0.08);
-            worldCoords.set(node.id, { lx: pt.x, ly: pt.y * 0.75, lz: pt.z });
-          }
-        });
+          });
+        } else {
+          const n = Math.max(1, satellites.length);
+          satellites.forEach((node, idx) => {
+            const angle = ORPHAN_ORBIT.phase + (idx / n) * Math.PI * 2 + timeSec * ORPHAN_ORBIT.swirl;
+            placeOnLane(node, orbitRingPoint3D(angle, ORPHAN_ORBIT.radius, ORPHAN_ORBIT.tilt, ORPHAN_ORBIT.roll));
+          });
+        }
       });
 
       const taskList = byKind.activity;
-      taskList.forEach((node, idx) => {
-        const pt = fibonacciSpherePoint(idx, taskList.length, 425, timeSec * 0.065 + 2.7);
-        worldCoords.set(node.id, { lx: pt.x, ly: pt.y * 0.72, lz: pt.z });
-      });
+      placeOnOrbits(taskList, ACTIVITY_ORBITS, timeSec, (node, _lane, pt) => placeOnLane(node, pt));
 
       const projectedMap = new Map<string, ProjectedNode>();
       const projectedList: ProjectedNode[] = [];
@@ -1069,7 +1329,7 @@ export default function SystemGraph3D() {
       for (const node of data.nodes) {
         const wc = worldCoords.get(node.id) ?? { lx: 0, ly: 0, lz: 0 };
         const rot = rotatePoint3D(wc.lx, wc.ly, wc.lz, cam.yaw, cam.pitch);
-        const p = projectPoint3D(rot.x, rot.y, rot.z, cx, cy, baseScale, 900);
+        const p = projectPoint3D(rot.x, rot.y, rot.z, cx, cy, baseScale, UNIVERSE_FOV);
         if (!p.visible) continue;
 
         const layer = LAYER_BY_KIND[node.kind];
@@ -1104,7 +1364,7 @@ export default function SystemGraph3D() {
       }
 
       const coreItem = projectedList.find((it) => it.node.kind === 'system') ?? null;
-      const coreKeepOut = coreItem ? Math.max(58, coreItem.radius * 2.15) : 64;
+      const coreKeepOut = coreItem ? Math.max(64, coreItem.radius * 2.2) : 64;
       relaxProjectedLayout(projectedList, cx, cy, coreKeepOut, w, h);
 
       const curSelected = selectedRef.current;
@@ -1234,10 +1494,12 @@ export default function SystemGraph3D() {
         }
 
         if (isSelected || isHovered) {
-          ctx.beginPath();
-          ctx.arc(x, y, radius + 5.5, 0, Math.PI * 2);
+          // Angular reticle frame (chamfered square) instead of a circular ring.
+          const frameR = (node.kind === 'process' ? radius * 1.38 : radius * 1.18) + 6;
+          const cut = Math.max(3.5, frameR * 0.44);
+          traceChamferedRect(ctx, x - frameR, y - frameR, frameR * 2, frameR * 2, cut);
           ctx.strokeStyle = isSelected ? '#ffffff' : impactCol;
-          ctx.lineWidth = isSelected ? 2.2 : 1.4;
+          ctx.lineWidth = isSelected ? 2.1 : 1.4;
           ctx.shadowColor = impactCol;
           ctx.shadowBlur = 14;
           ctx.stroke();
@@ -1245,50 +1507,62 @@ export default function SystemGraph3D() {
         }
 
         if (node.kind === 'group') {
-          // Category layer halo: orbiting dashed ring + glass hexagon + accent nucleus.
+          // Category marker: angular dashed halo + glass hexagon gate + nucleus diamond.
           ctx.save();
-          ctx.setLineDash([2, 4]);
+          ctx.setLineDash([3, 5]);
+          drawPolygon(ctx, x, y, radius + 7, 8, (cfg.fx ? timeSec * 0.14 : 0) + Math.PI / 8);
           ctx.strokeStyle = hexToRgba(nodeAccent, 0.4);
           ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(x, y, radius + 6, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
 
-          drawPolygon(ctx, x, y, radius, 6, timeSec * 0.12);
-          ctx.fillStyle = hexToRgba(nodeAccent, 0.14);
+          // Cardinal tick marks
+          ctx.strokeStyle = hexToRgba(nodeAccent, 0.6);
+          ctx.lineWidth = 1;
+          for (let k = 0; k < 4; k += 1) {
+            const a = (k / 4) * Math.PI * 2 + Math.PI / 4;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * (radius + 2.5), y + Math.sin(a) * (radius + 2.5));
+            ctx.lineTo(x + Math.cos(a) * (radius + 7.5), y + Math.sin(a) * (radius + 7.5));
+            ctx.stroke();
+          }
+
+          drawPolygon(ctx, x, y, radius, 6, (cfg.fx ? timeSec * 0.1 : 0) + Math.PI / 6);
+          const gg = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+          gg.addColorStop(0, hexToRgba(nodeAccent, 0.36));
+          gg.addColorStop(0.55, 'rgba(12, 18, 38, 0.9)');
+          gg.addColorStop(1, 'rgba(4, 8, 18, 0.92)');
+          ctx.fillStyle = gg;
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(nodeAccent, 0.85);
-          ctx.lineWidth = 1.25;
+          ctx.strokeStyle = hexToRgba(nodeAccent, 0.9);
+          ctx.lineWidth = 1.3;
+          ctx.lineJoin = 'round';
           ctx.stroke();
 
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(1.8, radius * 0.26), 0, Math.PI * 2);
+          drawPolygon(ctx, x, y, Math.max(2.2, radius * 0.34), 4, Math.PI / 4);
           ctx.fillStyle = nodeAccent;
           ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(1, radius * 0.1), 0, Math.PI * 2);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
         } else if (node.kind === 'software') {
-          // Glass planet: real icon in a circular porthole, thin accent rim, compact badges.
-          const halo = ctx.createRadialGradient(x, y, radius * 0.45, x, y, radius * 2.1);
-          halo.addColorStop(0, hexToRgba(nodeAccent, 0.2));
+          // Angular portal tile: real app icon clipped into a faceted hexagon frame.
+          const halo = ctx.createRadialGradient(x, y, radius * 0.4, x, y, radius * 2.2);
+          halo.addColorStop(0, hexToRgba(nodeAccent, 0.22));
           halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(x, y, radius * 2.1, 0, Math.PI * 2);
+          ctx.arc(x, y, radius * 2.2, 0, Math.PI * 2);
           ctx.fill();
 
-          const bodyGrad = ctx.createRadialGradient(
-            x - radius * 0.35,
-            y - radius * 0.38,
-            radius * 0.1,
-            x,
-            y,
-            radius
-          );
-          bodyGrad.addColorStop(0, 'rgba(30, 48, 82, 0.98)');
-          bodyGrad.addColorStop(0.65, 'rgba(10, 17, 34, 0.98)');
+          const bodyR = radius * 1.16;
+          const hexRot = Math.PI / 6; // pointy-top hexagon
+          drawPolygon(ctx, x, y, bodyR, 6, hexRot);
+          const bodyGrad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
+          bodyGrad.addColorStop(0, 'rgba(34, 56, 96, 0.98)');
+          bodyGrad.addColorStop(0.55, 'rgba(10, 18, 36, 0.98)');
           bodyGrad.addColorStop(1, 'rgba(4, 8, 18, 0.98)');
-          ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
           ctx.fillStyle = bodyGrad;
           if (isSelected || isHovered) {
             ctx.shadowColor = nodeAccent;
@@ -1297,64 +1571,76 @@ export default function SystemGraph3D() {
           ctx.fill();
           ctx.shadowBlur = 0;
 
-          ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
-          ctx.strokeStyle = isSelected
-            ? '#ffffff'
-            : hexToRgba(nodeAccent, isHovered ? 0.95 : 0.5);
-          ctx.lineWidth = isSelected ? 2 : 1.15;
-          ctx.stroke();
-
+          const iconClipR = radius * 0.94;
           const iconEntry = node.iconUrl ? iconsRef.current.get(node.iconUrl) : undefined;
-          const iconR = radius * 0.72;
           if (iconEntry && iconEntry.loaded && iconEntry.img.complete && iconEntry.img.naturalWidth > 0) {
             ctx.save();
-            ctx.beginPath();
-            ctx.arc(x, y, iconR, 0, Math.PI * 2);
+            drawPolygon(ctx, x, y, iconClipR, 6, hexRot);
             ctx.clip();
-            ctx.drawImage(iconEntry.img, x - iconR, y - iconR, iconR * 2, iconR * 2);
+            const drawR = radius * 1.06;
+            ctx.drawImage(iconEntry.img, x - drawR, y - drawR, drawR * 2, drawR * 2);
             ctx.restore();
           } else {
-            ctx.beginPath();
-            ctx.arc(x, y, iconR, 0, Math.PI * 2);
-            ctx.strokeStyle = hexToRgba(nodeAccent, 0.35);
+            drawPolygon(ctx, x, y, iconClipR * 0.86, 6, hexRot);
+            ctx.fillStyle = hexToRgba(nodeAccent, 0.2);
+            ctx.fill();
+            ctx.strokeStyle = hexToRgba(nodeAccent, 0.5);
             ctx.lineWidth = 1;
             ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(x, y, Math.max(1.6, radius * 0.16), 0, Math.PI * 2);
-            ctx.fillStyle = hexToRgba(nodeAccent, 0.85);
+            drawPolygon(ctx, x, y, Math.max(2.2, radius * 0.34), 4, Math.PI / 4);
+            ctx.fillStyle = hexToRgba(nodeAccent, 0.9);
             ctx.fill();
           }
 
-          // Porthole inner ring
-          ctx.beginPath();
-          ctx.arc(x, y, iconR, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(226, 232, 240, 0.14)';
+          // Inner hex window edge
+          drawPolygon(ctx, x, y, iconClipR, 6, hexRot);
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.16)';
           ctx.lineWidth = 0.8;
           ctx.stroke();
 
-          // Impact dot bottom-right with dark cut-out rim
-          const dotR = Math.max(2.2, radius * 0.16);
-          ctx.beginPath();
-          ctx.arc(x + radius * 0.72, y + radius * 0.72, dotR + 1.2, 0, Math.PI * 2);
+          // Outer hex rim
+          drawPolygon(ctx, x, y, bodyR, 6, hexRot);
+          ctx.strokeStyle = isSelected ? '#ffffff' : hexToRgba(nodeAccent, isHovered ? 0.95 : 0.62);
+          ctx.lineWidth = isSelected ? 2 : 1.2;
+          ctx.lineJoin = 'round';
+          if (isSelected || isHovered) {
+            ctx.shadowColor = nodeAccent;
+            ctx.shadowBlur = 6;
+          }
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Accent vertex studs on alternating corners
+          ctx.fillStyle = hexToRgba(nodeAccent, 0.92);
+          for (let k = 0; k < 3; k += 1) {
+            const a = hexRot + (k / 3) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(a) * bodyR, y + Math.sin(a) * bodyR, Math.max(1.2, radius * 0.09), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Impact marker: diamond gem bottom-right with dark cut-out rim
+          const dotR = Math.max(2.4, radius * 0.18);
+          const dotX = x + bodyR * 0.78;
+          const dotY = y + bodyR * 0.78;
+          drawPolygon(ctx, dotX, dotY, dotR + 1.5, 4, Math.PI / 4);
           ctx.fillStyle = '#050914';
           ctx.fill();
-          ctx.beginPath();
-          ctx.arc(x + radius * 0.72, y + radius * 0.72, dotR, 0, Math.PI * 2);
+          drawPolygon(ctx, dotX, dotY, dotR, 4, Math.PI / 4);
           ctx.fillStyle = impactCol;
           ctx.fill();
 
-          // ×N instance pill top-right (only when clustered)
+          // ×N instance tag (chamfered, top-right, only when clustered)
           if ((node.instances || 1) > 1) {
             const badge = `×${node.instances}`;
             ctx.font = '700 8.5px ui-sans-serif, system-ui, sans-serif';
             const bw = ctx.measureText(badge).width + 9;
-            const bx = x + radius * 0.78 - bw * 0.5;
-            const by = y - radius * 1.22;
-            drawRoundedRect(ctx, bx, by, bw, 12.5, 6);
-            ctx.fillStyle = 'rgba(4, 9, 20, 0.92)';
+            const bx = x + bodyR * 0.74 - bw * 0.5;
+            const by = y - bodyR * 1.16;
+            traceChamferedRect(ctx, bx, by, bw, 12.5, 3.2);
+            ctx.fillStyle = 'rgba(4, 9, 20, 0.94)';
             ctx.fill();
-            ctx.strokeStyle = hexToRgba(nodeAccent, 0.55);
+            ctx.strokeStyle = hexToRgba(nodeAccent, 0.6);
             ctx.lineWidth = 0.8;
             ctx.stroke();
             ctx.fillStyle = '#e2e8f0';
@@ -1365,69 +1651,87 @@ export default function SystemGraph3D() {
             ctx.textBaseline = 'alphabetic';
           }
         } else if (node.kind === 'process') {
-          // Layer 1 process satellite: luminous orb + CPU% gauge arc.
-          const outer = radius + Math.max(2.2, radius * 0.42);
+          // Layer 1 process satellite: faceted spark with segmented CPU turbine ticks.
+          const outer = radius + Math.max(3.2, radius * 0.62);
+          const inner = radius + Math.max(1.8, radius * 0.3);
           const cpuFrac = Math.max(0.04, Math.min(1, (node.cpuPct || 0) / 100));
-          ctx.beginPath();
-          ctx.arc(x, y, outer, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(x, y, outer, -Math.PI / 2, -Math.PI / 2 + cpuFrac * Math.PI * 2);
-          ctx.strokeStyle = impactCol;
-          ctx.lineWidth = Math.max(1.4, radius * 0.22);
+          const tickCount = 10;
           ctx.lineCap = 'round';
-          ctx.stroke();
+          for (let t = 0; t < tickCount; t += 1) {
+            const lit = t / tickCount < cpuFrac;
+            const a = -Math.PI / 2 + (t / tickCount) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * inner, y + Math.sin(a) * inner);
+            ctx.lineTo(x + Math.cos(a) * outer, y + Math.sin(a) * outer);
+            ctx.strokeStyle = lit ? impactCol : 'rgba(148, 163, 184, 0.24)';
+            ctx.lineWidth = Math.max(1.4, radius * 0.22);
+            ctx.stroke();
+          }
 
+          const rot = Math.PI / 4 + (cfg.fx ? timeSec * 0.22 : 0);
+          drawPolygon(ctx, x, y, radius * 1.12, 4, rot);
           const pg = ctx.createRadialGradient(
-            x - radius * 0.3,
-            y - radius * 0.3,
-            radius * 0.1,
+            x - radius * 0.22,
+            y - radius * 0.22,
+            radius * 0.08,
             x,
             y,
-            radius
+            radius * 1.12
           );
-          pg.addColorStop(0, 'rgba(224, 242, 254, 0.85)');
-          pg.addColorStop(0.45, hexToRgba(nodeAccent, 0.6));
-          pg.addColorStop(1, hexToRgba(nodeAccent, 0.16));
-          ctx.beginPath();
-          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          pg.addColorStop(0, 'rgba(240, 249, 255, 0.92)');
+          pg.addColorStop(0.42, hexToRgba(nodeAccent, 0.72));
+          pg.addColorStop(1, hexToRgba(nodeAccent, 0.2));
           ctx.fillStyle = pg;
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(nodeAccent, 0.9);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        } else {
-          // Outer activity crystal comet with a short ion tail.
-          const tailAng = timeSec * 0.4 + Math.PI * 0.25;
-          const tailLen = radius * 1.75;
-          const tg = ctx.createLinearGradient(
-            x,
-            y,
-            x + Math.cos(tailAng) * tailLen,
-            y + Math.sin(tailAng) * tailLen
-          );
-          tg.addColorStop(0, hexToRgba(impactCol, 0.55));
-          tg.addColorStop(1, hexToRgba(impactCol, 0));
-          ctx.strokeStyle = tg;
-          ctx.lineWidth = 1.4;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + Math.cos(tailAng) * tailLen, y + Math.sin(tailAng) * tailLen);
+          ctx.strokeStyle = hexToRgba(nodeAccent, 0.92);
+          ctx.lineWidth = 1.05;
+          ctx.lineJoin = 'round';
           ctx.stroke();
 
-          drawPolygon(ctx, x, y, radius, 4, timeSec * 0.35);
+          drawPolygon(ctx, x, y, Math.max(1.4, radius * 0.32), 4, rot);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.fill();
+        } else {
+          // Outer activity crystal comet: halo diamond + double ion tail.
+          const tailAng = timeSec * 0.4 + Math.PI * 0.25;
+          const drawTail = (ang: number, len: number, a0: number, width: number) => {
+            const tx = x + Math.cos(ang) * len;
+            const ty = y + Math.sin(ang) * len;
+            const tg = ctx.createLinearGradient(x, y, tx, ty);
+            tg.addColorStop(0, hexToRgba(impactCol, a0));
+            tg.addColorStop(1, hexToRgba(impactCol, 0));
+            ctx.strokeStyle = tg;
+            ctx.lineWidth = width;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+          };
+          drawTail(tailAng, radius * 1.95, 0.55, 1.5);
+          drawTail(tailAng + 0.22, radius * 1.35, 0.32, 1);
+
+          const spin = cfg.fx ? timeSec * 0.3 : 0;
+          drawPolygon(ctx, x, y, radius * 1.5, 4, spin + Math.PI / 4);
+          ctx.strokeStyle = hexToRgba(impactCol, 0.3);
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+
+          drawPolygon(ctx, x, y, radius, 4, spin);
           const dg = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-          dg.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
-          dg.addColorStop(1, 'rgba(6, 78, 59, 0.58)');
+          dg.addColorStop(0, hexToRgba(impactCol, 0.42));
+          dg.addColorStop(0.55, 'rgba(6, 60, 48, 0.62)');
+          dg.addColorStop(1, 'rgba(3, 26, 24, 0.74)');
           ctx.fillStyle = dg;
           ctx.fill();
-          ctx.strokeStyle = hexToRgba(impactCol, 0.86);
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = hexToRgba(impactCol, 0.9);
+          ctx.lineWidth = 1.25;
+          ctx.lineJoin = 'round';
           ctx.stroke();
+
+          drawPolygon(ctx, x, y, radius * 0.42, 4, spin + Math.PI / 4);
+          ctx.fillStyle = 'rgba(240, 253, 250, 0.62)';
+          ctx.fill();
         }
 
         if (
@@ -1497,7 +1801,7 @@ export default function SystemGraph3D() {
       }
 
       const placedRects: Rect2D[] = [
-        { x: coreX - coreR * 1.1, y: coreY - coreR * 1.1, w: coreR * 2.2, h: coreR * 2.2 },
+        { x: coreX - coreR * 1.9, y: coreY - coreR * 1.9, w: coreR * 3.8, h: coreR * 3.8 },
       ];
       if (coreNode) {
         const coreSub = `${fullPayload.stats.software} apps · ${fullPayload.system.visibleProcessCount} running · ${fullPayload.stats.activities} tasks`;
@@ -1505,7 +1809,7 @@ export default function SystemGraph3D() {
           drawCorePill(
             ctx,
             coreX,
-            coreY + coreR * 1.55 + 20,
+            coreY + coreR * 1.52 + 16,
             coreNode.label,
             coreSub,
             curSelected === coreNode.id
@@ -1776,7 +2080,7 @@ export default function SystemGraph3D() {
           </button>
           <button
             onClick={() => setFx((v) => !v)}
-            title="Toggle universe effects (nebula, orbital cages, starfield depth)"
+            title="Toggle universe effects (nebula, orbit-lane sweeps, accretion beads, starfield depth)"
             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] transition ${
               fx
                 ? 'border-fuchsia-500/50 bg-fuchsia-500/15 text-fuchsia-200 hover:border-fuchsia-400'

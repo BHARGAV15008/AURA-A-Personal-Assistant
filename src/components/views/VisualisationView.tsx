@@ -161,9 +161,9 @@ const ARCH_FLOWS: ArchitectureFlow[] = [
       },
       {
         id: 'b3',
-        name: '3D Fibonacci shell projection',
+        name: '3D orbit-lane projection around a hex-portal core',
         detail:
-          'Big Bang core → inner category layer halos → software worlds on a tilted Fibonacci sphere → process satellites orbiting their parent app → outer activity comets. Camera supports unrestricted 360° rotation, free pan/move, 0.35x–4.0x zoom and Universe/Top/Side/Front/Iso presets.',
+          'Hollow faceted hex stargate core → inner orbit lane for category markers → software portals on four nested orbit lanes → process sparks orbiting their parent app → outer activity comets, with orbit-lane guides and energy sweeps. Camera supports unrestricted 360° rotation, free pan/move, 0.35x–4.0x zoom and Universe/Top/Side/Front/Iso presets.',
       },
       {
         id: 'b4',

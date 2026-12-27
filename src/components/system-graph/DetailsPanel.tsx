@@ -317,11 +317,11 @@ export default function DetailsPanel({
           <div className="space-y-2 rounded-xl border border-slate-800/80 bg-slate-950/50 p-3">
             <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Node designs by layer</div>
             <div className="grid grid-cols-1 gap-1.5 text-[11px] text-slate-300">
-              <div className="flex items-center gap-2"><Monitor className="h-3.5 w-3.5 text-cyan-300" /><span><b className="text-slate-100">Big Bang core</b> — host singularity with starburst rays at the centre</span></div>
-              <div className="flex items-center gap-2"><Layers className="h-3.5 w-3.5 text-sky-300" /><span><b className="text-slate-100">Category layer halo</b> — hexagon marker on the inner category shell</span></div>
-              <div className="flex items-center gap-2"><AppWindow className="h-3.5 w-3.5 text-violet-300" /><span><b className="text-slate-100">Software world</b> — real app icon planet on the Fibonacci shell</span></div>
-              <div className="flex items-center gap-2"><Cpu className="h-3.5 w-3.5 text-cyan-300" /><span><b className="text-slate-100">Running process satellite</b> — orbits its app world with a live CPU arc (state R only)</span></div>
-              <div className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-pink-300" /><span><b className="text-slate-100">Activity comet</b> — diamond on the outer task shell (tool call / agent / workflow / audit)</span></div>
+              <div className="flex items-center gap-2"><Monitor className="h-3.5 w-3.5 text-cyan-300" /><span><b className="text-slate-100">Big Bang core</b> — hollow faceted hex stargate with gate arcs &amp; spindle nucleus at the centre</span></div>
+              <div className="flex items-center gap-2"><Layers className="h-3.5 w-3.5 text-sky-300" /><span><b className="text-slate-100">Category marker</b> — dashed octagonal halo + glass hexagon on the inner orbit lane</span></div>
+              <div className="flex items-center gap-2"><AppWindow className="h-3.5 w-3.5 text-violet-300" /><span><b className="text-slate-100">Software portal</b> — real app icon in a hex frame on the four nested orbit lanes</span></div>
+              <div className="flex items-center gap-2"><Cpu className="h-3.5 w-3.5 text-cyan-300" /><span><b className="text-slate-100">Running process satellite</b> — diamond spark with a segmented CPU meter orbiting its app (state R only)</span></div>
+              <div className="flex items-center gap-2"><Sparkles className="h-3.5 w-3.5 text-pink-300" /><span><b className="text-slate-100">Activity comet</b> — crystal diamond with double ion tail on the outer orbit lanes (tool call / agent / workflow / audit)</span></div>
             </div>
           </div>
 
