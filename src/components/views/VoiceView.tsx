@@ -127,6 +127,8 @@ export default function VoiceView({
 
   const recRef = useRef<SpeechRecLike | null>(null);
   const mediaRecRef = useRef<MediaRecorder | null>(null);
+  const pttRecorderRef = useRef<{ stop: () => void } | null>(null);
+  const preferServerSttRef = useRef(false);
   const phaseRef = useRef<VoicePhase>(phase);
   useEffect(() => {
     phaseRef.current = phase;
@@ -256,12 +258,14 @@ export default function VoiceView({
     void loadClones();
     const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
     if (!w.SpeechRecognition && !w.webkitSpeechRecognition) {
+      preferServerSttRef.current = true;
       setBrowserNote(
-        'Web Speech API unavailable in this browser (use Chrome/Edge/Safari for live mic, or use audio file fallback below).'
+        'Browser Web Speech API is unavailable — Push to Talk will use local mic + server Whisper STT (/api/voice/stt).'
       );
     }
     return () => {
       recRef.current?.stop();
+      pttRecorderRef.current?.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -276,7 +280,13 @@ export default function VoiceView({
 
   const stopSpeaking = () => {
     stopAllSpeech();
-    if (phase === 'speak') setPhase('idle');
+    pttRecorderRef.current?.stop();
+    try {
+      recRef.current?.stop();
+    } catch {
+      // ignore
+    }
+    if (phase === 'speak' || phase === 'listen') setPhase('idle');
   };
   useEffect(() => {
     stopSpeakingRef.current = stopSpeaking;
@@ -345,7 +355,130 @@ export default function VoiceView({
     }
   };
 
+  const startServerSttCapture = async () => {
+    if (pttRecorderRef.current) {
+      pttRecorderRef.current.stop();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setMicPermission('granted');
+      const mr = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+      let stopped = false;
+      let audioCtx: AudioContext | null = null;
+      let rafId = 0;
+      let maxTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const finish = () => {
+        if (stopped) return;
+        stopped = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (maxTimer) clearTimeout(maxTimer);
+        pttRecorderRef.current = null;
+        try {
+          if (mr.state !== 'inactive') mr.stop();
+        } catch {
+          // ignore
+        }
+        stream.getTracks().forEach((t) => t.stop());
+        void audioCtx?.close().catch(() => undefined);
+      };
+
+      pttRecorderRef.current = { stop: finish };
+
+      mr.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+
+      mr.onstop = async () => {
+        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+        if (blob.size < 256) {
+          setPhase('idle');
+          return;
+        }
+        setPhase('understand');
+        setTranscript('Transcribing via server Whisper STT…');
+        try {
+          const fd = new FormData();
+          fd.append('audio', blob, 'speech.webm');
+          fd.append('language', settings.language === 'hi' ? 'hi' : 'en');
+          const res = await fetch('/api/voice/stt', { method: 'POST', body: fd });
+          const json = (await res.json().catch(() => null)) as { transcript?: string; error?: string } | null;
+          if (!res.ok || !json?.transcript?.trim()) {
+            setBrowserNote(json?.error || `Transcription failed (HTTP ${res.status}).`);
+            setTranscript('');
+            setPhase('idle');
+            return;
+          }
+          const text = json.transcript.trim();
+          setTranscript(text);
+          setBrowserNote(null);
+          await runVoiceTurn(text);
+        } catch (err) {
+          setBrowserNote(err instanceof Error ? err.message : 'Server STT request failed.');
+          setPhase('idle');
+        }
+      };
+
+      setPhase('listen');
+      setBrowserNote('Using server Whisper STT — speak now (auto-sends on pause, or click Push to Talk to send).');
+      mr.start(250);
+
+      // Silence auto-stop using Web Audio RMS so Push to Talk feels hands-free.
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (AudioCtx) {
+          audioCtx = new AudioCtx();
+          const source = audioCtx.createMediaStreamSource(stream);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 1024;
+          source.connect(analyser);
+          const data = new Uint8Array(analyser.fftSize);
+          let heardSpeech = false;
+          let silenceSince = 0;
+          const startedAt = Date.now();
+          const monitor = () => {
+            if (stopped) return;
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / data.length);
+            const now = Date.now();
+            if (rms > 0.025) {
+              heardSpeech = true;
+              silenceSince = 0;
+            } else if (heardSpeech && now - startedAt > 900) {
+              if (!silenceSince) silenceSince = now;
+              else if (now - silenceSince > 1300) {
+                finish();
+                return;
+              }
+            }
+            rafId = requestAnimationFrame(monitor);
+          };
+          rafId = requestAnimationFrame(monitor);
+        }
+      } catch {
+        // Fallback to manual stop / max timeout if AudioContext is unavailable
+      }
+      maxTimer = setTimeout(finish, 15000);
+    } catch (err: any) {
+      setMicPermission('denied');
+      setBrowserNote(`Microphone access denied: ${err?.message || err?.name || 'permission error'}.`);
+      setPhase('idle');
+    }
+  };
+
   const startVoiceCapture = (continuousWake = false) => {
+    if (!continuousWake && pttRecorderRef.current) {
+      pttRecorderRef.current.stop();
+      return;
+    }
+
     // Barge-in: immediately stop active TTS
     stopSpeaking();
 
@@ -354,8 +487,13 @@ export default function VoiceView({
       webkitSpeechRecognition?: new () => SpeechRecLike;
     };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Ctor) {
-      setBrowserNote('SpeechRecognition not supported in this browser — use Chrome/Edge or upload audio via /api/voice/stt fallback.');
+    if (!Ctor || preferServerSttRef.current) {
+      if (!continuousWake) {
+        void startServerSttCapture();
+      } else {
+        setWakeEnabled(false);
+        setBrowserNote('Continuous wake word requires browser Web Speech API; use Push to Talk with server Whisper STT.');
+      }
       return;
     }
 
@@ -370,6 +508,7 @@ export default function VoiceView({
     rec.interimResults = true;
     rec.lang = settings.language === 'hi' ? 'hi-IN' : 'en-IN';
     recRef.current = rec;
+    let networkAborted = false;
     setPhase('listen');
     setBrowserNote(null);
 
@@ -399,15 +538,34 @@ export default function VoiceView({
 
     rec.onerror = (ev: any) => {
       const errMsg = ev?.error || 'unknown';
+      if (errMsg === 'network') {
+        networkAborted = true;
+        preferServerSttRef.current = true;
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+        if (!continuousWake) {
+          void startServerSttCapture();
+        } else {
+          setWakeEnabled(false);
+          setPhase('idle');
+          setBrowserNote(
+            'Browser Web Speech API returned a network error (blocked/offline). Switched to server Whisper STT — use Push to Talk to speak.'
+          );
+        }
+        return;
+      }
       let msg = 'Speech recognition error.';
       if (errMsg === 'not-allowed') msg = 'Microphone access blocked by browser. Click "Fix Mic Permission".';
       else if (errMsg === 'no-speech') msg = 'No speech detected. Try again.';
       else if (errMsg === 'audio-capture') msg = 'No microphone found. Connect a mic and retry.';
-      else if (errMsg === 'network') msg = 'Network error during recognition.';
       setBrowserNote(msg);
       setPhase('idle');
     };
     rec.onend = () => {
+      if (networkAborted) return;
       if (continuousWake && wakeEnabled) {
         try {
           rec.start();
@@ -611,10 +769,14 @@ export default function VoiceView({
           )}
           <button
             onClick={() => startVoiceCapture(false)}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500"
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-white ${
+              phase === 'listen' && preferServerSttRef.current
+                ? 'bg-emerald-600 hover:bg-emerald-500'
+                : 'bg-indigo-600 hover:bg-indigo-500'
+            }`}
           >
             <Mic className="h-4 w-4" />
-            Push to Talk
+            {phase === 'listen' && preferServerSttRef.current ? 'Listening… (Click to Send)' : 'Push to Talk'}
           </button>
 
           <button
