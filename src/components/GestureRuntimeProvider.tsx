@@ -225,6 +225,9 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
   const lastAttemptAtRef = useRef(0);
   const lastFrameAtRef = useRef(0);
   const lastVideoTsRef = useRef(0);
+  const lastVideoTimeRef = useRef(-1);
+  const frameCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const faceCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const detectingRef = useRef(false);
   const lastDetectErrorRef = useRef(0);
 
@@ -737,12 +740,30 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
       const engine = engineRef.current;
       if (!video || !landmarker || !engine || !activeRef.current) return;
       if (video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) return;
+      if (video.currentTime === lastVideoTimeRef.current) return;
       if (detectingRef.current) return;
       detectingRef.current = true;
       try {
+        lastVideoTimeRef.current = video.currentTime;
         const ts = Math.max(lastVideoTsRef.current + 1, Math.round(now));
         lastVideoTsRef.current = ts;
-        const res = landmarker.detectForVideo(video, ts);
+        // Downscale to 320x240 so MediaPipe WASM never times out on full-HD webcams
+        let source: HTMLVideoElement | HTMLCanvasElement = video;
+        if (typeof document !== 'undefined') {
+          let fc = frameCanvasRef.current;
+          if (!fc) {
+            fc = document.createElement('canvas');
+            fc.width = 320;
+            fc.height = 240;
+            frameCanvasRef.current = fc;
+          }
+          const fctx = fc.getContext('2d', { willReadFrequently: false });
+          if (fctx) {
+            fctx.drawImage(video, 0, 0, fc.width, fc.height);
+            source = fc;
+          }
+        }
+        const res = landmarker.detectForVideo(source, ts);
         const rawHands = (res.landmarks || []).map((lm, i) => {
           const handed = res.handedness?.[i]?.[0] ?? res.handednesses?.[i]?.[0];
           return {
@@ -789,7 +810,7 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
       rafRef.current = requestAnimationFrame(rafLoop);
       if (typeof document !== 'undefined' && document.hidden) return;
       const now = performance.now();
-      if (now - lastAttemptAtRef.current < 33) return;
+      if (now - lastAttemptAtRef.current < 45) return;
       lastAttemptAtRef.current = now;
       processFrameNow(now);
     };
@@ -1109,7 +1130,22 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
       throw new Error('Start the gesture camera first — face authentication uses the live camera.');
     }
     const landmarker = await loadFaceLandmarker();
-    const result = landmarker.detect(video);
+    const targetW = Math.min(320, video.videoWidth);
+    const targetH = Math.max(1, Math.round((video.videoHeight * targetW) / Math.max(1, video.videoWidth)));
+    let fc = faceCanvasRef.current;
+    if (!fc) {
+      fc = document.createElement('canvas');
+      faceCanvasRef.current = fc;
+    }
+    if (fc.width !== targetW || fc.height !== targetH) {
+      fc.width = targetW;
+      fc.height = targetH;
+    }
+    const fctx = fc.getContext('2d');
+    const inputSource: HTMLCanvasElement | HTMLVideoElement = fctx
+      ? (fctx.drawImage(video, 0, 0, targetW, targetH), fc)
+      : video;
+    const result = landmarker.detect(inputSource);
     const lm = result.faceLandmarks?.[0];
     if (!lm || lm.length < 468) {
       throw new Error('No face detected — face the camera in even lighting and retry.');
@@ -1192,7 +1228,11 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
     setFaceBusy(true);
     setFaceMessage(null);
     try {
-      // 1. Request a single-use random liveness action from the server.
+      setFaceMessage('Loading face model…');
+      await loadFaceLandmarker();
+
+      // 1. Request a single-use random liveness action from the server AFTER
+      //    the WASM model is ready so model load time never eats the capture window.
       const challengeRes = await fetch('/api/auth-gate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1212,8 +1252,8 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
 
       // 2. Capture a short sequence of live frames with blendshape scores.
       const frames: FaceCaptureFrame[] = [];
-      const captureMs = 2600;
-      const intervalMs = 140;
+      const captureMs = 3200;
+      const intervalMs = 50;
       const startedAt = Date.now();
       let lastError: unknown = null;
       for (;;) {
@@ -1223,7 +1263,7 @@ export function GestureRuntimeProvider({ children }: { children: ReactNode }) {
         } catch (err) {
           lastError = err;
         }
-        if (elapsed >= captureMs) break;
+        if (elapsed >= captureMs || frames.length >= 40) break;
         await new Promise((resolve) => setTimeout(resolve, intervalMs));
       }
       if (frames.length < 6) {

@@ -290,18 +290,18 @@ function livenessActionDetected(action: FaceLivenessAction, frames: FaceLiveness
     const b = read('blink');
     const peak = Math.max(...b);
     const trough = Math.min(...b);
-    return peak >= 0.55 && trough <= 0.35 && peak - trough >= 0.25;
+    return peak >= 0.4 && trough <= 0.35 && peak - trough >= 0.18;
   }
   if (action === 'smile') {
     const s = read('smile');
     const peak = Math.max(...s);
     const trough = Math.min(...s);
-    return peak >= 0.4 && peak - trough >= 0.25;
+    return peak >= 0.28 && peak - trough >= 0.15;
   }
   const j = read('jawOpen');
   const peak = Math.max(...j);
   const trough = Math.min(...j);
-  return peak >= 0.4 && peak - trough >= 0.25;
+  return peak >= 0.28 && peak - trough >= 0.15;
 }
 
 /**

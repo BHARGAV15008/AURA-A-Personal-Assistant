@@ -403,6 +403,11 @@ export default function GestureControlView() {
             </button>
           </div>
         </div>
+        {faceMessage && (
+          <div className="mt-3 rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-3 py-2 text-xs text-indigo-200">
+            {faceMessage}
+          </div>
+        )}
       </div>
 
       {/* Camera preview + live telemetry */}
