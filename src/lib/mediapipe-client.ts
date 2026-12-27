@@ -44,9 +44,9 @@ export function loadHandLandmarker(): Promise<HandLandmarker> {
           minTrackingConfidence: 0.5,
         });
       try {
-        return await create('GPU');
-      } catch {
         return await create('CPU');
+      } catch {
+        return await create('GPU');
       }
     })().catch((err) => {
       handPromise = null;
@@ -73,9 +73,9 @@ export function loadFaceLandmarker(): Promise<FaceLandmarker> {
           outputFacialTransformationMatrixes: false,
         });
       try {
-        return await create('GPU');
-      } catch {
         return await create('CPU');
+      } catch {
+        return await create('GPU');
       }
     })().catch((err) => {
       facePromise = null;

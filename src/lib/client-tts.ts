@@ -67,7 +67,8 @@ export function speakViaTts(text: string, opts: SpeakOptions = {}): SpeakHandle 
         audio.onended = null;
         audio.onerror = null;
         audio.pause();
-        audio.src = '';
+        audio.removeAttribute('src');
+        audio.load();
       } catch {
         // ignore
       }
