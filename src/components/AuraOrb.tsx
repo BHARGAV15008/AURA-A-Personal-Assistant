@@ -316,30 +316,53 @@ export default function AuraOrb({
         }
       }
 
-      // Volumetric Plasma Singularity Core + inner rotating hex prism
-      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.54);
-      core.addColorStop(0, rgba([255, 255, 255], 0.96));
-      core.addColorStop(0.16, rgba(pal.accent, 0.85));
-      core.addColorStop(0.45, rgba(pal.primary, 0.36));
+      // Hollow crystalline core: subtle translucent glow + counter-rotating Star-Octahedron
+      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.56);
+      core.addColorStop(0, rgba(pal.accent, 0.22));
+      core.addColorStop(0.5, rgba(pal.primary, 0.1));
       core.addColorStop(1, rgba(pal.primary, 0));
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(cx, cy, radius * 0.54, 0, Math.PI * 2);
+      ctx.arc(cx, cy, radius * 0.56, 0, Math.PI * 2);
       ctx.fill();
 
-      // Inner counter-rotating hexagonal aperture
-      ctx.beginPath();
-      const hexR = radius * 0.24;
-      for (let h = 0; h <= 6; h++) {
-        const ha = -t * 0.55 * speed + (h * Math.PI) / 3;
-        const hx = cx + Math.cos(ha) * hexR;
-        const hy = cy + Math.sin(ha) * hexR;
-        if (h === 0) ctx.moveTo(hx, hy);
-        else ctx.lineTo(hx, hy);
+      const drawCrystal = (rad: number, rot: number, stroke: string, lw: number) => {
+        ctx.beginPath();
+        for (let k = 0; k < 4; k++) {
+          const a = rot + (k * Math.PI) / 2;
+          const px = cx + Math.cos(a) * rad;
+          const py = cy + Math.sin(a) * rad;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = rgba(pal.primary, 0.06);
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      };
+
+      const cRot = t * 0.55 * speed;
+      drawCrystal(radius * 0.36, cRot, rgba(pal.accent, 0.85), 1.3);
+      drawCrystal(radius * 0.32, -cRot * 0.8 + Math.PI / 4, rgba(pal.secondary, 0.8), 1.2);
+      drawCrystal(radius * 0.17, cRot * 1.4, rgba([255, 255, 255], 0.75), 1.0);
+
+      for (let k = 0; k < 4; k++) {
+        const a = cRot + (k * Math.PI) / 2;
+        const vx = cx + Math.cos(a) * (radius * 0.36);
+        const vy = cy + Math.sin(a) * (radius * 0.36);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(vx, vy);
+        ctx.strokeStyle = rgba(pal.accent, 0.28);
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(vx, vy, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = rgba([255, 255, 255], 0.9);
+        ctx.fill();
       }
-      ctx.strokeStyle = rgba([255, 255, 255], 0.52);
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
 
       raf = requestAnimationFrame(draw);
     };
