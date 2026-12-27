@@ -32,7 +32,6 @@ Built as a single-user workspace for your own machine: conversations, memories, 
 
 - [What is AURA?](#what-is-aura)
 - [See It in Action](#see-it-in-action)
-- [Reference Blueprint Diagrams](#reference-blueprint-diagrams)
 - [Core Pillars](#core-pillars)
 - [Features](#features)
   - [Chat, Agent Loop & Personas](#chat-agent-loop--personas)
@@ -138,66 +137,6 @@ It is a **personal, single-user build** — not a multi-tenant SaaS. Legacy auth
 The 3D universe shown live in the app is rendered by [`src/components/SystemGraph3D.tsx`](src/components/SystemGraph3D.tsx) and [`src/components/system-graph/universe3d.ts`](src/components/system-graph/universe3d.ts): a hollow faceted hexagonal stargate host core with counter-rotating gate arcs and a pulsar beam, concentric tilted orbit lanes for category markers, hex-framed software icon portals, process satellites and outer activity comets, orbit-lane guides with travelling sweeps, curved impact-coloured filaments, and collision-culled chamfered labels. It is drawn with a custom 2D-canvas 3D engine (no Three.js).
 
 Open [`portfolio/index.html`](portfolio/index.html) in a browser for the single-file portfolio page.
-
----
-
-## Reference Blueprint Diagrams
-
-> These 7 PNGs are **reference/blueprint diagrams** prepared for the project proposal and architecture documents. They describe the target production design (for example LangGraph orchestration, PostgreSQL + pgvector, Redis, Qdrant, streaming GLM-ASR, multi-replica Kubernetes). **Not all of it is implemented** in this single-user local build — see [Architecture](#architecture) and [`ARCHITECTURE.md`](ARCHITECTURE.md) for what actually runs. The diagrams are kept for design context and interview discussion.
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <img src="01_system_architecture.png" alt="AURA System Architecture blueprint" width="100%" />
-      <br /><b>System Architecture blueprint</b> — five layers from clients to external providers
-    </td>
-    <td width="50%" align="center">
-      <img src="03_agent_loop.png" alt="AURA Agent Loop blueprint" width="100%" />
-      <br /><b>Agent Loop blueprint</b> — Perceive → Plan → Act → Observe with tiered safety gates
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="02_voice_pipeline.png" alt="Real-Time Voice Pipeline blueprint" width="100%" />
-      <br /><b>Real-Time Voice Pipeline blueprint</b> — LISTEN → UNDERSTAND → THINK → SPEAK
-    </td>
-    <td width="50%" align="center">
-      <img src="04_rag_flow.png" alt="Knowledge Base and RAG Flow blueprint" width="100%" />
-      <br /><b>Knowledge Base &amp; RAG Flow blueprint</b> — ingest, hybrid retrieve, grounded generate
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="05_deployment_topology.png" alt="Deployment Topology blueprint" width="100%" />
-      <br /><b>Deployment Topology blueprint</b> — clients, edge, app replicas, data tier, external APIs
-    </td>
-    <td width="50%" align="center">
-      <img src="06_voice_identity.png" alt="Voice Identity Pipeline blueprint" width="100%" />
-      <br /><b>Voice Identity Pipeline blueprint</b> — enroll, challenge-response verify, personalise, speak
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center">
-      <img src="07_security_copilot.png" alt="Security Copilot Flow blueprint" width="100%" />
-      <br /><b>Security Copilot Flow blueprint</b> — hard ROE gate, scope &amp; recon, analyse, report, audit
-    </td>
-    <td width="50%" align="center">
-      <b>Implemented vs. blueprint</b><br />
-      <sub>Actual build: Next.js route handlers + TypeScript libraries, SQLite (<code>node:sqlite</code>), local BM25-lite KB retrieval, in-memory prompt cache, Groq Whisper STT, real TTS, server-side voiceprint/face sessions, Docker single container, Electron shell. Blueprint-only: LangGraph/Python services, PostgreSQL + pgvector, Redis, Qdrant, streaming WebSocket ASR, Kubernetes/edge tiers, ECAPA-TDNN/AASIST, XTTS/F5-TTS.</sub>
-    </td>
-  </tr>
-</table>
-
-Companion reference documents sit at the repository root:
-
-| Document | What it is |
-|---|---|
-| [`01_AURA_Project_Proposal.pdf`](01_AURA_Project_Proposal.pdf) · `.docx` | Project proposal |
-| [`02_AURA_Architecture_Blueprint.pdf`](02_AURA_Architecture_Blueprint.pdf) · `.docx` | Architecture blueprint (full tables + JSON examples) |
-| [`03_AURA_Tech_Stack_Documentation.pdf`](03_AURA_Tech_Stack_Documentation.pdf) · `.docx` | Original tech-stack documentation |
-| [`04_AURA_Developer_Guide.pdf`](04_AURA_Developer_Guide.pdf) · `.docx` | Reference developer guide |
-
-> Duplicate `*-1.pdf` export copies and the raw local `CONVERSATION_HISTORY.md` transcript are gitignored; the primary names above are canonical.
 
 ---
 
@@ -677,9 +616,9 @@ Helper scripts in `scripts/`:
 ├── portfolio/                   # career kit: case study, resume, startup/freelance kits, index.html, 9 mockups
 ├── benchmark-results/           # benchmark run outputs
 ├── apps/, services/             # Ultron-derived helper scaffolds (HomeBox bridge, mobile UI, Python service stubs — not required for the main app)
-├── deploy/                      # production deployment reference configs (not the local-first runtime)
+├── deploy/                      # production deployment reference configs (Nginx LB, Redis, staging, rollback)
 ├── data/                        # local SQLite database + voice-clone demos + workspace (gitignored)
-├── reference diagrams & docs    # API.md, ARCHITECTURE.md, SECURITY.md, 01–07_*.png, proposal/blueprint PDFs + DOCX
+├── docs (root markdown)         # API.md, ARCHITECTURE.md, TECH_STACK.md, SECURITY.md, ROADMAP.md, CONTRIBUTING.md
 ├── Dockerfile, docker-compose.yml, .dockerignore
 ├── forge.config.ts, next.config.ts, vitest.config.ts, vite.config.ts, eslint.config.mjs
 └── package.json
@@ -701,8 +640,6 @@ Helper scripts in `scripts/`:
 | [`COST_MODEL.md`](COST_MODEL.md) | Cost model notes and scripts |
 | [`portfolio/README.md`](portfolio/README.md) | Career kit: resume, case study, security track, startup kit, freelance kit, demo scripts, `index.html` |
 | [`portfolio/screenshots/README.md`](portfolio/screenshots/README.md) | Screenshot capture checklist and mockup regeneration |
-| Diagrams | `01_system_architecture.png`, `02_voice_pipeline.png`, `03_agent_loop.png`, `04_rag_flow.png`, `05_deployment_topology.png`, `06_voice_identity.png`, `07_security_copilot.png` (reference blueprints) |
-| Reference PDFs | `01_AURA_Project_Proposal.pdf`, `02_AURA_Architecture_Blueprint.pdf`, `03_AURA_Tech_Stack_Documentation.pdf`, `04_AURA_Developer_Guide.pdf` (+ `.docx`) |
 
 ---
 
