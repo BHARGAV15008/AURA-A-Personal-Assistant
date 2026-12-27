@@ -25,8 +25,10 @@ Three permission tiers: T0 silent read/info, T1 confirm-once, T2 confirm-every-t
 
 ## Secrets, redaction & transport
 
-- Provider keys live in `.env.local`, never committed (`.gitignore`) and stripped from Electron packaging.
-- `policy.ts` redacts private keys, API tokens, cloud keys, JWTs, bearer tokens, Telegram tokens, labelled secrets/passwords, OTPs, Luhn-valid card numbers and configured env secrets from assistant output, tool results sent to the model, clipboard reads, instant replies and stored Model Lab outputs.
+- Provider keys live in `.env.local` (gitignored, kept owner-only `0600` on local setups, never committed) and are stripped from Electron packaging. `.env.example` contains placeholders only — no real keys or fallback secrets.
+- No hardcoded secrets: Razorpay webhook verification fails closed (`503`) when `RAZORPAY_WEBHOOK_SECRET` is unset; legacy JWT signing uses `JWT_SECRET` or a per-process random secret; Telegram webhook secret verification is applied when `TELEGRAM_WEBHOOK_SECRET` is set; SQLite and voice-clone files are created `0600`.
+- `policy.ts` redacts private keys, API tokens, cloud keys, JWTs, bearer tokens, Telegram tokens, labelled secrets/passwords, OTPs, Luhn-valid card numbers and configured env secrets from assistant output, tool results sent to the model, clipboard reads, instant replies, error messages, action receipts and stored Model Lab outputs.
+- The settings API and the DPDP/privacy export mask the stored custom provider key (`********` + `hasCustomAiApiKey`); the raw key never leaves the server. Provider endpoints/models are configurable via env with public provider defaults only.
 - Security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy`) are set in `next.config.ts`.
 
 ## Privacy

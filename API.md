@@ -110,6 +110,8 @@ Local-first prompt/model evaluation workspace (sidebar **Model Lab**, `ModelLabV
 | `/api/workflows` · `/api/workflows/run` | GET/POST/PATCH/DELETE · POST | multi-step workflows (tool + agent steps with `{{input.x}}` / `{{steps.id.path}}`) / run by id or name |
 | `/api/dashboard` | GET/POST | aggregated operations snapshot · POST `{action: "refresh"\|"tick-scheduler"\|"run-brief"}` |
 | `/api/channels/telegram` | GET/POST | Telegram bot status / webhook (set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, optional `TELEGRAM_WEBHOOK_SECRET`) |
+| `/api/privacy` | GET/DELETE | DPDP/GDPR export (settings are masked: `customAiApiKey` is `********`, `hasCustomAiApiKey` reports presence; receipts are redacted) / purge local data |
+| `/api/billing` | GET/POST | legacy plan catalog + prototype checkout; signed Razorpay webhooks are verified with `RAZORPAY_WEBHOOK_SECRET` and fail closed with `503` when unset |
 
 Chat tools callable by the model: web_search, get_time, calculator, remember_fact, recall_memory, search_knowledge, smart_home_control, open_app, **cve_lookup**, **check_scope**, **set_reminder**, **weather**, **http_request**, **fetch_url**, **file_read**, **file_write**, **file_list**, **shell_exec** (T2), **think**, **morning_brief**, **run_workflow**, **send_telegram**, **eval_list_suites** (T0), **eval_run_suite** (T1, needs verified session), **eval_compare_runs** (T0), plus all enabled custom tools.
 

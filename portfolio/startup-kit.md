@@ -116,7 +116,7 @@ Where to find early users: Linux/self-hosting communities, local AI meetups, pri
 4. **Why now** — Local models + provider abundance + privacy skepticism; you can own your assistant and your keys.
 5. **Product** — Feature pillars: Agent + 252 tool descriptors (91 core + 161 Cyber/AI-ML arsenal) + 50-agent swarm, Voice/gestures, Biometric gate, Model Lab, Local-first storage.
 6. **Architecture / trust** — One simple diagram (server-issued sessions, tiers, ROE, local SQLite, BYO providers). Emphasise real OS control and safety.
-7. **Traction / evidence** — What exists: working build, 138 tests, 40/40 benchmark, pilot results, demo views. Be honest: "solo build; X pilot users; no revenue yet."
+7. **Traction / evidence** — What exists: working build, 140 tests, 40/40 benchmark, pilot results, demo views. Be honest: "solo build; X pilot users; no revenue yet."
 8. **Business model** — Paid pilots + open-core desktop + optional team features (pick 1–2).
 9. **Go-to-market** — Where the first 100 users come from (communities, content, demos, security/AI channels).
 10. **Ask / next** — What you need: 3–5 design partners / advisor / pre-seed `$[X]` for `[18 months runway]` / hiring a designer/engineer. Use a concrete milestone list.
@@ -136,7 +136,7 @@ Where to find early users: Linux/self-hosting communities, local AI meetups, pri
 3. **Knows which model is worth it.** Model Lab scores real tasks across providers with latency, tokens, cost, hard budget caps, and regression compare.
 
 **Proof strip**
-> 252 tools (91 core + 161 Cyber/AI-ML arsenal) · 68 API routes · 39 gestures · 28 test files / 138 tests · 40/40 benchmark scenarios · Linux / macOS / Windows packaging config
+> 252 tools (91 core + 161 Cyber/AI-ML arsenal) · 68 API routes · 39 gestures · 28 test files / 140 tests · 40/40 benchmark scenarios · Linux / macOS / Windows packaging config
 
 **FAQ**
 - *Is my data sent to the cloud?* Only to the model provider you configure. Storage and most processing are local.

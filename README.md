@@ -15,7 +15,7 @@ Built as a single-user workspace for your own machine: conversations, memories, 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-strict-3178c6)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.5-339933)](https://nodejs.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003b57)](https://nodejs.org/api/sqlite.html)
-[![Tests](https://img.shields.io/badge/tests-138%20passing%20%2F%2028%20files-34d399)](#testing--quality)
+[![Tests](https://img.shields.io/badge/tests-140%20passing%20%2F%2028%20files-34d399)](#testing--quality)
 [![Benchmark](https://img.shields.io/badge/benchmark-40%2F40%20scenarios-38bdf8)](#testing--quality)
 [![Local-first](https://img.shields.io/badge/default%20bind-localhost-34d399)](#security--privacy-model)
 [![Personal project](https://img.shields.io/badge/license-personal%20project-64748b)](#license--contact)
@@ -82,7 +82,7 @@ It is a **personal, single-user build** — not a multi-tenant SaaS. Legacy auth
 | **Memory & RAG** | Saved memory, global memory, heading-aware knowledge chunks with BM25-lite retrieval and citations, retrieval fencing, optional web enrichment, memory graph |
 | **Security workbench** | Rules-of-Engagement scopes, fail-closed `ROE_REFUSAL`, REAL vs SIMULATED connectors, offline crypto lab, hash-chained audit trail, action receipts |
 | **Delivery** | Next.js standalone output, multi-stage Docker image, Electron 28 + electron-forge 8 desktop packaging config, GitHub Actions CI |
-| **Quality** | **28 Vitest files / 138 passing tests**, **40/40 benchmark scenarios**, TypeScript strict clean, ESLint 0 errors (161 advisory warnings), production build + Electron bundle verified |
+| **Quality** | **28 Vitest files / 140 passing tests**, **40/40 benchmark scenarios**, TypeScript strict clean, ESLint 0 errors (161 advisory warnings), production build + Electron bundle verified |
 
 ---
 
@@ -405,7 +405,7 @@ See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full runtime layers and flow, a
 | **Desktop** | Electron 28.3.3, electron-forge 8.1.2, esbuild bundling, Next.js standalone server spawned on loopback; `scripts/arsenal` shipped as an extra resource |
 | **Docker** | Multi-stage build on `node:22-alpine`, unprivileged user, `/app/data` volume, Python 3 installed for arsenal |
 | **Observability** | `/api/health/live`, `/api/health/ready`, `/api/telemetry` (P50/P95/P99), prompt-cache stats; optional OpenTelemetry/Sentry packages |
-| **Quality** | Vitest 2.1.9 (28 files / 138 tests), ESLint 10 flat config (0 errors / 161 warnings), `next typegen` + `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
+| **Quality** | Vitest 2.1.9 (28 files / 140 tests), ESLint 10 flat config (0 errors / 161 warnings), `next typegen` + `tsc --noEmit`, 40-scenario benchmark, GitHub Actions CI |
 
 Full layer-by-layer details, versions and trade-offs: **[`TECH_STACK.md`](TECH_STACK.md)**.
 
@@ -512,6 +512,11 @@ All knobs live in [`.env.example`](.env.example). Key variables:
 | `MODEL_LAB_FALLBACK_PRICE_IN_PER_M` / `MODEL_LAB_FALLBACK_PRICE_OUT_PER_M` | Fallback USD per 1M tokens for unpriced models |
 | `AURA_NODE_BIN`, `AURA_URL` | Electron shell: host Node binary override and existing server URL |
 | `AURA_PYTHON_BIN`, `AURA_ARSENAL_BRIDGE`, `AURA_WORKSPACE_ROOT` | Python 3 binary for arsenal packs, optional absolute bridge path, and workspace root that arsenal file scanners may read |
+| `JWT_SECRET` | Optional stable HMAC secret for legacy account tokens (32+ chars); if unset, an ephemeral random secret is generated per process |
+| `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_KEY_ID` | Razorpay billing webhook signing secret (signed webhooks fail closed with 503 when unset) and optional live-gateway key id |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `TELEGRAM_WEBHOOK_SECRET` | Telegram channel bridge (optional; webhook secret verification when set) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Optional Google OAuth compatibility routes |
+| `AURA_HOME_CITY`, `AURA_TIMEZONE`, `AURA_LOCALE`, `AURA_REGION` | Personal defaults for weather/morning brief/time display (no home city or timezone hardcoded; timezone falls back to the host's) and data-residency label |
 
 **Local state layout:**
 
@@ -520,7 +525,8 @@ All knobs live in [`.env.example`](.env.example). Key variables:
 | `data/aura.db` (or `AURA_DB_PATH`) | SQLite database (37 tables: conversations, memories, KB, tools, audit, biometrics, eval, swarm, voice clones, …) |
 | `data/voice_clones/` | Uploaded voice-clone demo files (mode `0600`) |
 | `data/workspace/` | Local workspace files for document flows |
-| `.env.local` | Provider keys (gitignored, never sent to the client or packaged into Electron) |
+| `.env.local` | Provider keys and optional secrets (gitignored, owner-only `0600` on local setups, never sent to the client or packaged into Electron) |
+| `data/aura.db` | SQLite database created with owner-only `0600` permissions; stores provider keys in the local settings row, never returned by APIs or exports |
 | `public/mediapipe/`, `public/models/` | Vendored MediaPipe WASM + hand/face landmark models (offline, no CDN) |
 
 ---
@@ -563,12 +569,13 @@ npm run electron:make         # build + Forge installers
 - **Server-side trust boundary:** sessions are issued by verified biometric challenges, stored in SQLite, and validated by middleware. The browser cannot assert its own unlock state.
 - **Least privilege by default:** three tool tiers; Tier 2 actions confirm every time; shell tools in custom tools auto-promote to Tier 2. Swarm missions require a verified biometric session and run only read-only local tools.
 - **Workspace-scoped arsenal scanners:** Python file/secret/config audits resolve paths only within `AURA_WORKSPACE_ROOT` and fail closed outside it; nothing in the arsenal pack performs network requests or mutates the filesystem.
-- **Secret redaction (`policy.ts`):** private keys, API tokens, cloud keys, JWTs, bearer tokens, Telegram tokens, labelled secrets/passwords, OTPs, Luhn-valid card numbers, and configured env secrets are redacted from assistant output, tool results sent to the model, clipboard reads, instant replies, TTS text, and stored Model Lab outputs.
+- **Secret redaction (`policy.ts`):** private keys, API tokens, cloud keys, JWTs, bearer tokens, Telegram tokens, labelled secrets/passwords, OTPs, Luhn-valid card numbers, and configured env secrets are redacted from assistant output, tool results sent to the model, clipboard reads, instant replies, TTS text, stored Model Lab outputs, action receipts, and error messages.
+- **No hardcoded secrets or credentials:** `.env.example` ships only blank placeholders; signed Razorpay webhooks fail closed if `RAZORPAY_WEBHOOK_SECRET` is unset; legacy JWTs use `JWT_SECRET` or a per-process random secret; settings/DPDP exports mask stored provider keys; SQLite/voice-clone files are created `0600`; local defaults (home city/timezone) come from env or the host instead of baked-in values.
 - **Prompt-injection defence:** retrieved documents and web results are fenced as data; tool plans are restricted to registered tools; output scanning redacts credential-shaped strings.
 - **Safe custom tools:** allow-listed expression parser, no `eval`/`new Function`; HTTP tools validate schemes.
 - **Local voice clones:** demo audio is stored on disk with mode `0600` under `data/voice_clones/`, and clone route access is scoped by the resolved local user. Sending a demo to ElevenLabs is opt-in through `ELEVENLABS_API_KEY`.
 - **Security headers** in `next.config.ts`: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and a restrictive `Permissions-Policy` (camera/microphone self only).
-- **Secrets stay out of the client:** provider keys live in `.env.local`, are never committed (`.gitignore`), and are stripped from Electron packaging. Local `.claude/` and `.opencode/` settings, databases, voice demos and build output are gitignored.
+- **Secrets stay out of the client:** provider keys live in `.env.local` (gitignored, kept owner-only `0600` on local setups; sample template ships blank placeholders), are never committed, and are stripped from Electron packaging. The settings API and DPDP/privacy export mask them, and action receipts are redacted on write and read. Local `.claude/` and `.opencode/` settings, databases, voice demos and build output are gitignored.
 - **No telemetry required:** optional OpenTelemetry/Sentry packages are inert without configuration.
 
 Read [`SECURITY.md`](SECURITY.md) for the full policy.
@@ -581,7 +588,7 @@ Verified on the current tree:
 
 | Check | Result |
 |---|---|
-| `npm run test` | **28 files / 138 tests passing** |
+| `npm run test` | **28 files / 140 tests passing** |
 | `npm run typecheck` | Clean (TypeScript strict) |
 | `npm run lint` | **0 errors** (161 advisory warnings — mostly hook dependency/effect advisories and `<img>` usage) |
 | `npm run build` | Clean Next.js production build + standalone output |
@@ -666,7 +673,7 @@ Helper scripts in `scripts/`:
 │   └── icon.*, installer.gif, dmg-background.png
 ├── scripts/                     # benchmarks, Electron build/prepare, helpers
 │   └── arsenal/                 # 161-tool Python 3 stdlib packs + JSON bridge + generator
-├── tests/                       # 28 Vitest files (+ setup.ts) / 138 tests
+├── tests/                       # 28 Vitest files (+ setup.ts) / 140 tests
 ├── portfolio/                   # career kit: case study, resume, startup/freelance kits, index.html, 9 mockups
 ├── benchmark-results/           # benchmark run outputs
 ├── apps/, services/             # Ultron-derived helper scaffolds (HomeBox bridge, mobile UI, Python service stubs — not required for the main app)

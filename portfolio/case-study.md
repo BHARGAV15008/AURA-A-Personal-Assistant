@@ -16,7 +16,7 @@ A local-first, single-user AI assistant with streaming chat, real OS control, bi
 | **Timeline** | [start month] – [end month] |
 | **Stack** | Next.js 16 (App Router), React 19, TypeScript 5 (strict), Tailwind CSS 4, SQLite (`node:sqlite`), Electron 28, MediaPipe Tasks Vision, Python 3 stdlib (arsenal bridge), Vitest, ESLint 10, Docker |
 | **Surfaces** | 68 API routes · 14 app views · 252 built-in tool descriptors (91 core Tier 0/1/2 + 161 Cyber/AI-ML arsenal) · 50-agent grouped swarm (11 groups) · 10 specialist agent modes · 39 configurable gestures |
-| **Quality** | 28 Vitest files / 138 tests passing · 40/40 benchmark scenarios · `tsc --noEmit` clean · ESLint 0 errors · production build + Electron bundle verified |
+| **Quality** | 28 Vitest files / 140 tests passing · 40/40 benchmark scenarios · `tsc --noEmit` clean · ESLint 0 errors · production build + Electron bundle verified |
 | **Status** | Working personal build; documented limitations and roadmap included |
 
 > Illustrative UI mockups live in `portfolio/screenshots/` and are labelled as such on the portfolio page. Replace them with real captures using `portfolio/screenshots/README.md` when available.
@@ -90,7 +90,7 @@ LLM features are easy to ship and hard to trust, so Model Lab is built into the 
 - **3D view** and 14 sidebar views, command palette, settings persistence, task scheduler with notifications, digitalisation scanner.
 - **Electron desktop packaging**: Next.js `standalone` server bundled and spawned on a free loopback port, esbuild-bundled main/preload, asset staging script that strips `.env*`/`data/`, Forge configuration (installers not generated in the build environment — documented); `scripts/arsenal` is shipped as an extra resource.
 - **Docker**: multi-stage image running as an unprivileged user with a persistent SQLite volume; installs `python3` and copies the arsenal packs.
-- **Testing**: 28 Vitest files / 138 tests, including a 40-scenario agent benchmark covering time, math, memory, tools, RAG, security ROE refusals, manners, modes, and EN/HI, plus tests for the 161-tool arsenal pack, swarm catalog/engine/routes, Internet Neural Voice catalog, voice demo cloning, companion/persona behavior switching, and live/ready/telemetry health probes.
+- **Testing**: 28 Vitest files / 140 tests, including a 40-scenario agent benchmark covering time, math, memory, tools, RAG, security ROE refusals, manners, modes, and EN/HI, plus tests for the 161-tool arsenal pack, swarm catalog/engine/routes, Internet Neural Voice catalog, voice demo cloning, companion/persona behavior switching, and live/ready/telemetry health probes.
 
 ---
 
@@ -152,7 +152,7 @@ Measured locally before packaging this case study:
 
 | Check | Result |
 |---|---|
-| `npm run test` | 28 files / 138 tests passing |
+| `npm run test` | 28 files / 140 tests passing |
 | 40-scenario benchmark | 40/40 passed (smoke + full) |
 | `npm run typecheck` | clean |
 | `npm run lint` | 0 errors (160 non-blocking warnings in legacy surfaces) |

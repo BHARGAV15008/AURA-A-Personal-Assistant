@@ -9,13 +9,13 @@ Security-role variants (Security Engineer, Pen Tester, Network/SysAdmin, SOC) ar
 ## 1. Resume summary variants (pick ONE per application)
 
 **A. AI / LLM Engineer**
-> AI application engineer who ships complete, production-shaped LLM products: agent tool loops, multi-provider failover, deterministic evaluation with cost bounds, and voice/vision biometric auth. Built AURA, a local-first personal assistant (Next.js/TypeScript/SQLite/Electron) with 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, a 40-scenario benchmark, and 138 automated tests.
+> AI application engineer who ships complete, production-shaped LLM products: agent tool loops, multi-provider failover, deterministic evaluation with cost bounds, and voice/vision biometric auth. Built AURA, a local-first personal assistant (Next.js/TypeScript/SQLite/Electron) with 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, a 40-scenario benchmark, and 140 automated tests.
 
 **B. Full-Stack / Next.js Developer**
-> Full-stack TypeScript engineer (Next.js App Router, React 19, SQLite, Electron, Docker) building local-first software with real systems integration. Delivered a 68-route assistant platform with streaming SSE chat, 3D visualisation, gesture-controlled OS automation, and a desktop packaging pipeline; 138 tests passing, clean build and lint.
+> Full-stack TypeScript engineer (Next.js App Router, React 19, SQLite, Electron, Docker) building local-first software with real systems integration. Delivered a 68-route assistant platform with streaming SSE chat, 3D visualisation, gesture-controlled OS automation, and a desktop packaging pipeline; 140 tests passing, clean build and lint.
 
 **C. Technical Founder / Founding Engineer**
-> Technical founder-engineer who takes ambiguous AI product ideas to working, measurable systems. Built AURA end to end — agent runtime, eval harness with budget controls, privacy-first biometric gate, and packaging — while documenting limitations honestly and shipping through a 138-test regression gate.
+> Technical founder-engineer who takes ambiguous AI product ideas to working, measurable systems. Built AURA end to end — agent runtime, eval harness with budget controls, privacy-first biometric gate, and packaging — while documenting limitations honestly and shipping through a 140-test regression gate.
 
 **D. AI Automation / Solutions Engineer**
 > Solutions-minded builder who turns language models into reliable business tools: tool calling with permission tiers, human confirmation, evals that measure quality and cost, and integrations that degrade gracefully when services are unavailable. Comfortable owning architecture, delivery, and documentation.
@@ -40,7 +40,7 @@ Security-role variants (Security Engineer, Pen Tester, Network/SysAdmin, SOC) ar
 - Architected a 68-route Next.js App Router application with 14 views, streaming chat, 3D system visualisation (running-process nodes only), command palette, and persistent SQLite storage via built-in `node:sqlite`.
 - Implemented real OS automation (Sway IPC Unix-socket client, `swaymsg`/`xdotool`/`wtype`/`grim`/`wl-copy` capability probing) with graceful degradation and a Web Audio adaptive double-clap detector.
 - Packaged for delivery: Next.js `standalone` build, Electron main/preload bundling with a loopback-only server spawn, and a multi-stage Docker image running as an unprivileged user with a persistent volume.
-- Wrote **28 Vitest files / 138 tests** covering IPC framing, pointer backends, auth bypass attempts, ROE refusal, filesystem path safety, custom tools, workflows, and LLM failover; maintained a 40/40 scenario benchmark and zero lint errors.
+- Wrote **28 Vitest files / 140 tests** covering IPC framing, pointer backends, auth bypass attempts, ROE refusal, filesystem path safety, custom tools, workflows, and LLM failover; maintained a 40/40 scenario benchmark and zero lint errors.
 
 **Security-flavoured (see `security-track.md` for full detail):**
 - Designed a server-issued biometric session gate (voiceprint + multi-frame face liveness) enforced by middleware; retired client-asserted auth headers and session-creation endpoints; added regression tests for spoofing attempts.
@@ -51,7 +51,7 @@ Security-role variants (Security Engineer, Pen Tester, Network/SysAdmin, SOC) ar
 - Built a repeatable assessment loop (Model Lab + regression gate) so prompt/model changes are evaluated for quality, latency, and cost before being trusted.
 
 **Short 2-line version (for space-limited resumes):**
-> Built AURA, a local-first AI assistant in Next.js/TypeScript with a streaming tool-calling agent, 252 tiered tool descriptors (91 core + 161 Cyber/AI-ML arsenal), and a built-in LLM evaluation lab with budget/timeout controls. Implemented server-issued voice/face biometric sessions, real OS automation over Sway IPC with fallbacks, Electron/Docker packaging, and 138 passing tests.
+> Built AURA, a local-first AI assistant in Next.js/TypeScript with a streaming tool-calling agent, 252 tiered tool descriptors (91 core + 161 Cyber/AI-ML arsenal), and a built-in LLM evaluation lab with budget/timeout controls. Implemented server-issued voice/face biometric sessions, real OS automation over Sway IPC with fallbacks, Electron/Docker packaging, and 140 passing tests.
 
 ---
 
@@ -86,12 +86,12 @@ Copy only what you can genuinely defend in an interview:
 > • a server-issued biometric gate (voiceprint + multi-frame face liveness) protecting every side-effecting action
 > • a built-in **Model Lab** that evaluates prompts/models across providers for quality, latency, token usage and cost — with hard budget caps and regression compare
 >
-> Stack: Next.js 16, React 19, TypeScript, SQLite, Electron, Docker, Vitest. The project ships with 28 test files / 138 tests, a 40/40 scenario benchmark, and a README that states its limitations as clearly as its features — because trust is a feature.
+> Stack: Next.js 16, React 19, TypeScript, SQLite, Electron, Docker, Vitest. The project ships with 28 test files / 140 tests, a 40/40 scenario benchmark, and a README that states its limitations as clearly as its features — because trust is a feature.
 >
 > I'm interested in AI/LLM engineering, full-stack `[or security engineering]` roles and freelance work building custom assistants, automation, and evaluation systems. Let's talk: cyberspaceguardians@gmail.com · [Portfolio URL] · https://github.com/BHARGAV15008
 
 ### About section — short version (Featured/project blurb)
-> Local-first AI assistant with tool-calling agents, real OS control, voice+face sessions, and a built-in LLM evaluation lab. Next.js · TypeScript · SQLite · Electron. 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 138 tests. Tech: AI/LLM engineering, full-stack development, privacy-first design.
+> Local-first AI assistant with tool-calling agents, real OS control, voice+face sessions, and a built-in LLM evaluation lab. Next.js · TypeScript · SQLite · Electron. 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 140 tests. Tech: AI/LLM engineering, full-stack development, privacy-first design.
 
 ### Featured section order
 1. Portfolio page — `[Portfolio URL]`
@@ -120,7 +120,7 @@ Copy only what you can genuinely defend in an interview:
 > 🖐️ Camera gesture control + OS pointer automation over Sway IPC
 > 🔐 Voice + face liveness verification before any sensitive action
 > 📊 A built-in Model Lab that scores prompts/models on quality, latency, tokens and cost — with a hard budget cap
-> 🧪 28 test files / 138 tests, 40/40 benchmark scenarios, zero lint errors
+> 🧪 28 test files / 140 tests, 40/40 benchmark scenarios, zero lint errors
 >
 > Stack: Next.js 16, React 19, TypeScript, SQLite (node:sqlite), Electron, Docker.
 >
@@ -168,7 +168,7 @@ Copy only what you can genuinely defend in an interview:
 - **Filename:** `Bhargav Jani — AI Engineer.pdf` (not `resume_final_v3.pdf`).
 - **One page** unless you have 5+ years' experience. Put Projects above Education if you're early-career/junior.
 - **Mirror keywords from the job post** — e.g. if it says "RAG", "agentic workflows", "Next.js App Router", "evaluation", "TypeScript", make sure those exact terms appear in your bullets/skills.
-- **Numbers win:** 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 28 test files, 138 tests, 40/40 scenarios, 39 gestures, 10 modes, 14 views, 0 lint errors.
+- **Numbers win:** 252 tools (91 core + 161 Cyber/AI-ML arsenal), 68 API routes, 28 test files, 140 tests, 40/40 scenarios, 39 gestures, 10 modes, 14 views, 0 lint errors.
 - **No unprotected PDFs or huge repos:** link the portfolio page and a 2-minute video; keep the repo link but don't attach the codebase.
 - **GitHub README top:** put a short banner + 3 screenshots + one-line pitch + quickstart at the top (the README already has a strong feature table — just add screenshots).
 - **Repo topics to add on GitHub:** `ai-agent`, `llm`, `nextjs`, `typescript`, `sqlite`, `local-first`, `electron`, `docker`, `voice-assistant`, `computer-vision`, `model-evaluation`, `biometrics`, `security`.
@@ -179,7 +179,7 @@ Copy only what you can genuinely defend in an interview:
 
 | Question | Answer skeleton |
 |---|---|
-| "What is AURA?" | Local-first personal AI assistant: streaming chat + tool loop, OS & gesture control, biometric gate, Model Lab evals. Solo-built, 68 routes, 252 tools (91 core + 161 Cyber/AI-ML arsenal), 138 tests. |
+| "What is AURA?" | Local-first personal AI assistant: streaming chat + tool loop, OS & gesture control, biometric gate, Model Lab evals. Solo-built, 68 routes, 252 tools (91 core + 161 Cyber/AI-ML arsenal), 140 tests. |
 | "Hardest technical decision?" | Trust boundary: moved biometric verification server-side with fresh challenges + SQLite sessions; removed client-asserted auth; added bypass tests. |
 | "How do you evaluate LLM quality?" | Model Lab: deterministic assertions per case, multi-provider runs, worst-case budget pre-check, timeouts, latency/token/cost metrics, regression compare. |
 | "A failure you handled?" | OS control: designed 3 backends (Sway IPC → swaymsg → xdotool) with capability reporting; tested IPC framing against a real Unix socket server and fallbacks with fake binaries. |

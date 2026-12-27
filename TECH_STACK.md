@@ -26,7 +26,7 @@ This document describes the **actual technologies, libraries, runtime services, 
 | **OS control** | Sway IPC Unix socket, `swaymsg`, `xdotool`, `wtype`, `grim`, `wl-copy`, media/brightness CLIs | — | Capability-probed desktop automation |
 | **Desktop shell** | Electron + electron-forge + esbuild | 28.3.3 / 8.1.2 | Loopback server spawn, tray, preload, packaging config |
 | **Container** | Docker multi-stage on `node:22-alpine` | — | Unprivileged runtime, persistent `/app/data` volume |
-| **Testing** | Vitest | 2.1.9 | 28 test files / 138 tests |
+| **Testing** | Vitest | 2.1.9 | 28 test files / 140 tests |
 | **Lint / types** | ESLint flat config + `eslint-config-next`, `next typegen && tsc --noEmit` | ESLint 10.17.0 | 0 lint errors; clean typecheck |
 | **CI** | GitHub Actions | — | Lint, typecheck, tests, benchmark, build, Docker |
 | **Observability (optional)** | OpenTelemetry packages, Sentry packages | see §10 | Present but inert without configuration |
